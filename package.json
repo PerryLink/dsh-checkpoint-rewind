@@ -184,7 +184,7 @@
     "test": "node --test \"test/**/*.test.mjs\"",
     "test:integration": "node test/integration/rewind-headless.mjs",
     "coverage": "node --test --experimental-test-coverage \"test/**/*.test.mjs\"",
-    "check": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json && npm run typecheck:ci && npm test && npm run coverage && npm run lint && npm run check:readmes && npm run verify:self-contained && npm run verify:artifacts && npm run test:integration",
     "typecheck:ci": "tsc -p tsconfig.ci.json --noEmit",
     "lint": "oxlint",
     "check:readmes": "node scripts/check-readme-sync.mjs",
