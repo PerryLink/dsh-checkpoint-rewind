@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-checkpoint-rewind-hero-zh-dark.webp">
-  <img src="docs/assets/dsh-checkpoint-rewind-hero-zh-light.webp" width="100%" alt="dsh-checkpoint-rewind 横幅：回到任意一步——工作区、配置、会话三态检查点，一条经批准的命令回退；右侧是设置页的检查点时间线：保护 / 自动 / 手动三行、三态对比与复制 /rewind 入口">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-hero-zh-dark.webp">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-hero-zh-light.webp" width="100%" alt="dsh-checkpoint-rewind 横幅：回到任意一步——工作区、配置、会话三态检查点，一条经批准的命令回退；右侧是设置页的检查点时间线：保护 / 自动 / 手动三行、三态对比与复制 /rewind 入口">
 </picture>
 
 # dsh-checkpoint-rewind
@@ -40,15 +40,15 @@ dsh plugin --profile <name> add dsh-checkpoint-rewind
 
 ## 它是什么
 
-![dsh-checkpoint-rewind 真实终端运行](docs/assets/dsh-checkpoint-rewind-demo.gif)
+![dsh-checkpoint-rewind 真实终端运行](https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-demo.gif)
 
 *本仓库一次真实运行的动图回放。*
 
 `dsh-checkpoint-rewind` 捕获一个**三态统一检查点**——工作区、会话游标与插件配置——并用一条经批准的命令恢复其中一个或全部。工作区快照优先走无副作用的 git 原语（`stash create` / `commit-tree`），非 git 目录（以及尚无 HEAD 的仓库）自动降级为带硬链接复用的增量 `copy` 快照。会话回退不截断原会话：它从检查点边界 fork 出一个新的子会话，原会话保留完整历史。变更工具执行前、自动间隔、手动 `/checkpoint` 以及每次回退前都会自动捕获；设置页还提供一条带逐行 diff 的检查点时间线。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-checkpoint-rewind-flow-v5-dark.svg">
-  <img src="docs/assets/dsh-checkpoint-rewind-flow-v5-light.svg" width="100%" alt="结构图：变更前触发 → 单步去重 → git / copy 双 provider 汇入一条 checkpoints 记录 → /rewind → 确认门 → 守护检查点 → 工作区、配置、会话三段恢复（末尾 fork 子会话）">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-flow-v5-dark.svg">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-flow-v5-light.svg" width="100%" alt="结构图：变更前触发 → 单步去重 → git / copy 双 provider 汇入一条 checkpoints 记录 → /rewind → 确认门 → 守护检查点 → 工作区、配置、会话三段恢复（末尾 fork 子会话）">
 </picture>
 
 ## 三步上手

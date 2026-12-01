@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-checkpoint-rewind-hero-en-dark.webp">
-  <img src="docs/assets/dsh-checkpoint-rewind-hero-en-light.webp" width="100%" alt="Banner de dsh-checkpoint-rewind: volver a cualquier paso — espacio de trabajo, configuración y sesión como un checkpoint de tres estados; a la derecha, la línea de tiempo de Checkpoints con filas guardián / automático / manual, un diff de tres estados y la acción copiar /rewind">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-hero-en-dark.webp">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-hero-en-light.webp" width="100%" alt="Banner de dsh-checkpoint-rewind: volver a cualquier paso — espacio de trabajo, configuración y sesión como un checkpoint de tres estados; a la derecha, la línea de tiempo de Checkpoints con filas guardián / automático / manual, un diff de tres estados y la acción copiar /rewind">
 </picture>
 
 # dsh-checkpoint-rewind
@@ -41,11 +41,11 @@ dsh plugin --profile <name> add dsh-checkpoint-rewind
 `dsh-checkpoint-rewind` captura un **checkpoint unificado de tres estados** —espacio de trabajo, cursor de sesión y configuración del plugin— y restaura uno o los tres con un solo comando aprobado. Las instantáneas del espacio de trabajo prefieren primitivas git sin efectos secundarios (`stash create` / `commit-tree`); los directorios que no son repositorios git (y los repos con HEAD nonato) degradan a instantáneas `copy` incrementales con reutilización por hardlinks. La reversión de sesión nunca trunca la sesión original: bifurca una sesión hija nueva en el límite del checkpoint, de modo que el historial original queda intacto. Se captura antes de las herramientas mutantes, en un intervalo automático, manualmente con `/checkpoint` y como guardián antes de cada reversión; la página de configuración añade una línea de tiempo de checkpoints con diffs línea a línea por pares.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-checkpoint-rewind-flow-v5-dark.svg">
-  <img src="docs/assets/dsh-checkpoint-rewind-flow-v5-light.svg" width="100%" alt="Estructura: captura antes de cada mutación → deduplicación por paso → los proveedores git / copy convergen en un único registro checkpoints → /rewind → confirmación → checkpoint guardián → restauración de espacio de trabajo, configuración y sesión (sesión bifurcada al final)">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-flow-v5-dark.svg">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-flow-v5-light.svg" width="100%" alt="Estructura: captura antes de cada mutación → deduplicación por paso → los proveedores git / copy convergen en un único registro checkpoints → /rewind → confirmación → checkpoint guardián → restauración de espacio de trabajo, configuración y sesión (sesión bifurcada al final)">
 </picture>
 
-![dsh-checkpoint-rewind: ejecución real de terminal](docs/assets/dsh-checkpoint-rewind-demo.gif)
+![dsh-checkpoint-rewind: ejecución real de terminal](https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-demo.gif)
 
 *Repetición animada de una ejecución real registrada en este repositorio.*
 
