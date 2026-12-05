@@ -7,13 +7,13 @@
 
 # dsh-checkpoint-rewind
 
-Current version `0.6.38`.
+Current version `0.6.39`.
 
 **Turn “back to step N” into one command — three-state workspace, config, and session checkpoints, rolled back in one approved transaction.**
 
 A rewind capability-seam plugin for DeepSeek Harness: capture the workspace with side-effect-free git primitives before every mutation, then guard, restore files, restore config, and fork the session — the original session history is never truncated.
 
-Last verified on DeepSeek Harness `dsh-v0.2.3-alpha.1` (2026-11-22).
+Last verified on DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-05).
 
 [Install](#three-step-setup) · [Configuration](#configuration) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
@@ -112,7 +112,7 @@ dsh plugin --profile <name> add dsh-checkpoint-rewind
 2. **Four capture triggers** — before every mutating tool (`fs/write-intent`, `fs/edit-intent`, `tools/pre-execute`), on automatic interval (`autoCheckpoint`, default every step), manually (`/checkpoint` and the `checkpoint` tool), and as a guard before every rewind.
 3. **git-first provider** — `git stash create` / `commit-tree` produce unreferenced snapshot objects that never touch your worktree, index, or history; restore is worktree-only and path-explicit. Non-git directories (and unborn-HEAD repos) degrade to an incremental `copy` provider with hardlink reuse.
 4. **One-shot rollback** — `/rewind workspace|session|config|all <target>` restores the selected states; `preview` is a read-only impact report, `diff <a> <b>` compares two checkpoints, `clear` deletes them (this session; `clear --all` spans all sessions and workspaces).
-5. **Fork-based session rollback** — session rollback replays events up to the checkpoint boundary through the official `SessionStore.fork` primitive into a new child session (falling back to the seeded `sessions.create` path when the host has no fork or the checkpoint has no boundary); the original session keeps its full history.
+5. **Fork-based session rollback** — session rollback replays events up to the checkpoint boundary through the official `Session.readonlyView().fork` primitive into a new child session (falling back to the seeded `ctx.sessionData.create` path when the checkpoint has no boundary); the original session keeps its full history.
 6. **Settings page timeline** — the `Plugins → Checkpoints` tab renders the session's checkpoints with pairwise line-level diffs (`diffRenderer`) and per-file selective restore (`selectiveRestore`).
 
 ### Commands & tools surface
@@ -195,7 +195,7 @@ capture ── fs/write-intent · fs/edit-intent · tools/pre-execute (prepend, 
 /rewind <target> ── confirm (userQuestions / approval, fail-closed) ──▶ guard checkpoint
              ├─ workspace: provider.restore(ref)  (restore | reset-hard)
              ├─ config:   settings write-back (persisted on the profile patch)
-             └─ session:  SessionStore.fork(source, boundary) → new child session (original untouched)
+             └─ session:  Session.readonlyView().fork(childId, { at: boundary }) → new child session (original untouched)
 ```
 
 Full decision record, event vocabulary, and the provider seam contract: [ARCHITECTURE.md](ARCHITECTURE.md).

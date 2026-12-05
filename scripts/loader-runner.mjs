@@ -68,7 +68,28 @@ try {
   }
 
   // Authoritative registries carry the plugin's contributions.
-  const session = ctx.sessions.create(SessionId('dsh-checkpoint-rewind-loader-runner'), { meta: { cwd: resolve('work/proj') } })
+  // 0.2.3-alpha.4：create 拆成 sessionData.create → prepare → flush →
+  // enter/announce（显式 id；enter/close 的所有权放进 root fiber 的 effect）。
+  const sessionData = await ctx.sessionData.create(
+    SessionId('dsh-checkpoint-rewind-loader-runner'),
+    { cwd: resolve('work/proj') },
+    {},
+  )
+  const session = ctx.sessions.prepare(sessionData, { mode: 'create' })
+  await sessionData.flush()
+  ctx.effect(function* () {
+    const detach = ctx.sessions.enter(session)
+    try {
+      ctx.sessions.announce(session)
+    } catch (error) {
+      detach()
+      throw error
+    }
+    yield async () => {
+      await sessionData.close().catch(() => {})
+      detach()
+    }
+  }, 'loader-runner: live session')
   const agent = /** @type {any} */ ({
     id: session.id,
     options: { provider: 'deepseek', model: 'demo-model' },

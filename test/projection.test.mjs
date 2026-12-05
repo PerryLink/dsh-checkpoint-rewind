@@ -11,7 +11,8 @@ import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import path from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
-import SessionStore, { SessionId } from '@deepseek-ai/dsh-session'
+import SessionStore from '@deepseek-ai/dsh-session-store'
+import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import {
   applyCheckpointsProjection,
@@ -19,7 +20,7 @@ import {
   initCheckpointsProjection,
   viewCheckpointsProjection,
 } from '../lib/projection.mjs'
-import { mountPlugin } from './helpers/ctx-harness.mjs'
+import { createLiveSession, mountPlugin } from './helpers/ctx-harness.mjs'
 
 /** @param {object} data */
 const snapshotEvent = (data) => ({ type: 'checkpoint/snapshot', data })
@@ -133,12 +134,13 @@ describe('checkpoints 投影单元（真注册表接线）', () => {
     const { facility, records } = await import('./helpers/ctx-harness.mjs').then((m) => m.makeDomainFacility())
     root.provide('storageDomain', facility)
     await mount(SessionStore)
+    await mount(PersistedSessionDataService)
     await mount(SessionProjectionRegistry)
     await import('@deepseek-ai/dsh-commands').then(async ({ default: CommandRuntime }) => mount(CommandRuntime))
     const plugin = await import('../index.mjs')
     await mount({ name: plugin.name, inject: plugin.inject, apply: (/** @type {import('@deepseek-ai/cordis').Context} */ ctx) => plugin.apply(ctx, { provider: 'copy', snapshotDir: path.resolve('/tmp', 'unused') }) })
 
-    const session = root.sessions.create(SessionId('proj-session'), { meta: { cwd: path.resolve('/work') } })
+    const session = await createLiveSession(root, 'proj-session', { cwd: path.resolve('/work') })
     // 合成事件直接 append（绕过自适应门：投影只消费、不生产）。
     session.append('checkpoint/snapshot', record({ id: 'cp-1', sessionBoundary: 5 }))
     session.append('checkpoint/bound', { id: 'cp-1', turn: 1, step: 1, stepEndSeq: 12 })

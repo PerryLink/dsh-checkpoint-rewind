@@ -11,7 +11,9 @@
 
 DeepSeek Harness के लिए rewind capability-seam प्लगइन: हर बदलाव से पहले बिना दुष्प्रभाव वाले git primitives से वर्कस्पेस कैप्चर करें, और वापसी पर पहले गार्ड, फिर फ़ाइलें, फिर कॉन्फ़िग, और अंत में सत्र fork करें — मूल सत्र का इतिहास कभी नहीं कटता।
 
-अंतिम सत्यापन: DeepSeek Harness `dsh-v0.2.3-alpha.1` (2026-11-22).
+अंतिम सत्यापन: DeepSeek Harness.
+
+अंतिम सत्यापन: DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-05).
 
 [इंस्टॉल](#तीन-चरणों-में-शुरुआत) · [कॉन्फ़िगरेशन](#कॉन्फ़िगरेशन) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
@@ -114,7 +116,7 @@ dsh plugin --profile <name> add dsh-checkpoint-rewind
 2. **चार कैप्चर ट्रिगर** — हर बदलाव वाली टूल से पहले (`fs/write-intent`, `fs/edit-intent`, `tools/pre-execute`), स्वचालित अंतराल पर (`autoCheckpoint`, डिफ़ॉल्ट हर चरण), मैन्युअल (`/checkpoint` और `checkpoint` टूल), और हर rewind से पहले गार्ड चेकपॉइंट।
 3. **git-प्रथम provider** — `git stash create` / `commit-tree` बिना ref वाले स्नैपशॉट ऑब्जेक्ट बनाते हैं जो आपके worktree, index या history को कभी नहीं छूते; बहाली केवल worktree तक और स्पष्ट पथों तक सीमित है। गैर-git डायरेक्टरी (और HEAD-रहित रेपो) hardlink पुन:उपयोग वाले इंक्रीमेंटल `copy` provider पर उतर आते हैं।
 4. **एक-कदम वापसी** — `/rewind workspace|session|config|all <target>` चुनी हुई अवस्थाएँ बहाल करता है; `preview` केवल-पढ़ने वाली प्रभाव रिपोर्ट है, `diff <a> <b>` दो चेकपॉइंट की तुलना करता है, `clear` उन्हें हटाता है (यह सत्र; `clear --all` सभी सत्रों और वर्कस्पेस पर)।
-5. **fork-आधारित सत्र वापसी** — सत्र वापसी आधिकारिक `SessionStore.fork` primitive से घटनाओं को चेकपॉइंट सीमा तक नए चाइल्ड सत्र में दोहराती है (जब host में fork न हो या चेकपॉइंट की सीमा न हो तो seeded `sessions.create` पथ पर); मूल सत्र अपना पूरा इतिहास रखता है।
+5. **fork-आधारित सत्र वापसी** — सत्र वापसी आधिकारिक `Session.readonlyView().fork` primitive से घटनाओं को चेकपॉइंट सीमा तक नए चाइल्ड सत्र में दोहराती है (जब चेकपॉइंट की सीमा न हो तो seeded `ctx.sessionData.create` पथ पर); मूल सत्र अपना पूरा इतिहास रखता है।
 6. **सेटिंग्स पेज टाइमलाइन** — `Plugins → Checkpoints` टैब सत्र के चेकपॉइंट pairwise line-level diff (`diffRenderer`) और प्रति-फ़ाइल चयनित बहाली (`selectiveRestore`) के साथ दिखाता है।
 
 ### कमांड और टूल सतह
@@ -193,7 +195,7 @@ capture ── fs/write-intent · fs/edit-intent · tools/pre-execute (prepend, 
 /rewind <target> ── confirm (userQuestions / approval, fail-closed) ──▶ guard checkpoint
              ├─ workspace: provider.restore(ref)  (restore | reset-hard)
              ├─ config:   settings write-back (persisted on the profile patch)
-             └─ session:  SessionStore.fork(source, boundary) → new child session (original untouched)
+             └─ session:  Session.readonlyView().fork(childId, { at: boundary }) → new child session (original untouched)
 ```
 
 पूरा निर्णय रिकॉर्ड, इवेंट शब्दावली और provider seam अनुबंध: [ARCHITECTURE.md](ARCHITECTURE.md)।

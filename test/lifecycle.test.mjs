@@ -12,11 +12,13 @@ import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
-import SessionStore, { SessionId } from '@deepseek-ai/dsh-session'
+import SessionStore from '@deepseek-ai/dsh-session-store'
+import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import CommandRuntime from '@deepseek-ai/dsh-commands'
 import * as plugin from '../index.mjs'
-import { makeDomainFacility } from './helpers/ctx-harness.mjs'
+import { createLiveSession, makeDomainFacility } from './helpers/ctx-harness.mjs'
 
 /** 结构化完整假 agent（覆盖真实 session）。 */
 function makeAgent(/** @type {any} */ session) {
@@ -41,12 +43,14 @@ function makeAgent(/** @type {any} */ session) {
 async function mountHarness(config = {}) {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
+  await ctx.plugin(PersistedSessionDataService)
   // A real platform-absolute path: a Windows-style literal reads as relative
   // on POSIX runners and the session header rejects it at mount.
-  const session = ctx.sessions.create(SessionId('dsh-checkpoint-rewind-lifecycle'), { meta: { cwd: resolve('work/proj') } })
+  const session = await createLiveSession(ctx, 'dsh-checkpoint-rewind-lifecycle', { cwd: resolve('work/proj') })
   ctx.provide('systemPrompt', { tools: () => () => undefined, section: () => () => undefined })
   ctx.provide('storageDomain', makeDomainFacility().facility)
   await ctx.plugin(ToolRuntime)
+  await ctx.plugin(NativeToolRegistry)
   await ctx.plugin(CommandRuntime)
   const agent = /** @type {any} */ (makeAgent(session))
   const pluginFiber = await ctx.plugin(plugin, config)

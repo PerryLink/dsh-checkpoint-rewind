@@ -16,7 +16,9 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { Context } from '@deepseek-ai/cordis'
-import SessionStore, { SessionId } from '@deepseek-ai/dsh-session'
+import { SessionId } from '@deepseek-ai/dsh-session'
+import SessionStore from '@deepseek-ai/dsh-session-store'
+import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
 import CommandRuntime from '@deepseek-ai/dsh-commands'
 import { Storage } from '@deepseek-ai/dsh-storage'
 import * as storageJson from '@deepseek-ai/dsh-storage-json'
@@ -24,6 +26,7 @@ import * as storageDomain from '@deepseek-ai/dsh-storage-domain'
 import UserQuestionService from '@deepseek-ai/dsh-user-questions'
 import { createScope } from '@deepseek-ai/dsh-scope'
 import * as checkpointRewind from '../../index.mjs'
+import { createLiveSession } from '../helpers/ctx-harness.mjs'
 
 /** @param {...any} parts */
 const log = (...parts) => console.log('[rewind-integration]', ...parts)
@@ -64,10 +67,13 @@ async function mount(opts) {
   await mount(Object.assign({}, storageJson), { root: storageRoot })
   await mount(Object.assign({}, storageDomain), { backend: 'json' })
   await mount(SessionStore)
+  // 重放源必须 service-backed：PersistedSessionDataService 在没有 persistence
+  // 后端时仍支持 create/fork（只是不落盘），足以让 /rewind 的 fork 路径工作。
+  await mount(PersistedSessionDataService)
   await mount(CommandRuntime)
   await mount(UserQuestionService)
 
-  const session = root.sessions.create(SessionId('integration-session'), { meta: { cwd: opts.cwd } })
+  const session = await createLiveSession(root, 'integration-session', { cwd: opts.cwd })
   const agent = { id: session.id, session }
   // 假 agents 注册表：真 user-questions 校验调用方是 live runtime root。
   root.provide('agents', { get: (/** @type {string} */ id) => (id === agent.id ? agent : undefined), roots: () => [agent] })

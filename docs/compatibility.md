@@ -9,6 +9,7 @@ This file keeps no separate version matrix of its own.
 - `engines.node`: `^22.19.0 || >=24.0.0`
 - `peerDependencies` for DSH packages (grouped by identical range):
   - `>=0.1.6-0 <0.2.0 || >=0.2.0-0 <0.3.0 || >=0.2.1-0 <0.3.0 || >=0.2.2-0 <0.3.0 || >=0.2.3-0 <0.3.0-0` — `@deepseek-ai/dsh-client-connection`, `@deepseek-ai/dsh-client-locale`, `@deepseek-ai/dsh-client-ui-settings`, `@deepseek-ai/dsh-commands`, `@deepseek-ai/dsh-llm`, `@deepseek-ai/dsh-session`, `@deepseek-ai/dsh-settings`, `@deepseek-ai/dsh-storage-domain`, `@deepseek-ai/dsh-system-prompt`, `@deepseek-ai/dsh-tools`, `@deepseek-ai/dsh-typert-protocol`
+- `>=0.2.3-0 <0.3.0-0` — `@deepseek-ai/dsh-session-data`, `@deepseek-ai/dsh-session-store` (0.2.3-alpha.4 Session API)
 - Other peers (not DSH releases): `@deepseek-ai/cordis` `^4.0.5-alpha.1`, `@deepseek-ai/schemastery` `^3.18.5-alpha.1`
 
 ## Client / host shape

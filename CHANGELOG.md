@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.6.39] - 2026-12-05
+
+- Compatibility: declare DeepSeek Harness 0.2.3-alpha.4 support (>=0.2.3-0 <0.3.0-0 in engines.dsh and every @deepseek-ai/dsh-* peer range) and refresh README verification stamps.
+
+### Changed
+
+- **Migrate the runtime to the 0.2.3-alpha.4 Session API.** The removed default `SessionStore` export, `new SessionStore(new Context())` probe, `ctx.sessions.fork`, and `ctx.sessions.create` are gone. The ignorable-envelope probe now builds a detached `ArraySessionData` + `Session.fromData` session; session replay forks through `Session.readonlyView().fork(childId, { at })` (async, explicit child id, explicit boundary, `parentSession` kept) and falls back to `ctx.sessionData.create` with `isSeeded: true` for checkpoints without a closed boundary. Both paths publish through `prepare` → `data.flush()` → `enter` → `announce` inside a plugin-owned effect, so unload closes the data and detaches the child; the child id keeps the legacy `session-<n>` shape.
+- Add `@deepseek-ai/dsh-session-store` and `@deepseek-ai/dsh-session-data` as peer + dev dependencies; the `SessionEventMap` declaration merge now targets `@deepseek-ai/dsh-session/types` (the module that owns the interface on this line; augmenting the package root would no longer reach `SessionEventType`).
+- Test harness and composition: live test sessions use the persisted `ctx.sessionData` provider (fork sources must be service-backed), composition rows move to `dsh-session-store` + `dsh-session-data-persisted` + `dsh-session-projection` + `dsh-tool-registry-native`, and `cordis-plugin-loader`/`cordis-plugin-include` move to the 1.2.0-alpha.3 line used by the 0.2.3-alpha.4 host.
+
 ## [0.6.38] - 2026-11-22
 
 ### Changed

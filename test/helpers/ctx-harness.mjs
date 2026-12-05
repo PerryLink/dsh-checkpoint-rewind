@@ -13,7 +13,9 @@
 // - mediumVersion 缺省 = 新介质：任意 spec 版本可创建，首次 open 后按该 spec 盖章。
 
 import { Context } from '@deepseek-ai/cordis'
-import SessionStore, { SessionId } from '@deepseek-ai/dsh-session'
+import { SessionId } from '@deepseek-ai/dsh-session'
+import SessionStore from '@deepseek-ai/dsh-session-store'
+import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
 import CommandRuntime from '@deepseek-ai/dsh-commands'
 import path from 'node:path'
 import { checkpointsDomainSpec } from '../../lib/domain.mjs'
@@ -94,9 +96,44 @@ function globalValueOf(spec) {
 }
 
 /**
+ * 建一个 live Session（0.2.3-alpha.4 的 5 步事务）：
+ * sessionData.create → sessions.prepare → data.flush → enter → announce。
+ * 本 harness 挂 PersistedSessionDataService（无 persistence 后端时不落盘），
+ * 因此源会话是 service-backed 的，fork 等数据能力可用。
+ * @param {Context} ctx - 组装根。
+ * @param {string} id - 显式会话 id（新 API 不再允许省略）。
+ * @param {import('@deepseek-ai/dsh-session').SessionHeaderMeta} [meta] - 创建元数据。
+ * @returns {Promise<import('@deepseek-ai/dsh-session').Session>} live 会话。
+ */
+export async function createLiveSession(ctx, id, meta = {}) {
+  const sessionId = SessionId(id)
+  const sessionData = /** @type {import('@deepseek-ai/dsh-session-data').SessionDataService | undefined} */ (ctx.get('sessionData'))
+  if (sessionData === undefined) {
+    throw new Error('test harness requires the sessionData service (mount PersistedSessionDataService)')
+  }
+  const data = await sessionData.create(sessionId, meta, {})
+  const session = ctx.sessions.prepare(data, { mode: 'create' })
+  await data.flush()
+  ctx.effect(function* () {
+    const detach = ctx.sessions.enter(session)
+    try {
+      ctx.sessions.announce(session)
+    } catch (error) {
+      detach()
+      throw error
+    }
+    yield async () => {
+      await data.close().catch(() => {})
+      detach()
+    }
+  }, `test: createLiveSession ${id}`)
+  return session
+}
+
+/**
  * 组装完整测试上下文。
  * @param {{config?: object, userQuestions?: unknown, approval?: unknown, tools?: unknown, systemPrompt?: unknown, settings?: unknown, storageDomain?: boolean | 'late', cwd?: string, sessionId?: string, mediumVersion?: number, seedGlobal?: {shortCounters?: Record<string, number>}, seedRecords?: Record<string, object>}} [opts] - 组装选项。
- * @returns {Promise<{root: Context, dispose: () => Promise<void>, records: Map<string, object>, opened: object[], specVersions: number[], globalOf: () => {shortCounters?: Record<string, number>} | null, agent: any, session: import('@deepseek-ai/dsh-session').Session, makeSession: (cwd?: string) => {session: any, agent: any}}>}
+ * @returns {Promise<{root: Context, dispose: () => Promise<void>, records: Map<string, object>, opened: object[], specVersions: number[], globalOf: () => {shortCounters?: Record<string, number>} | null, agent: any, session: import('@deepseek-ai/dsh-session').Session, makeSession: (cwd?: string) => Promise<{session: any, agent: any}>}>}
  */
 export async function mountPlugin(opts = {}) {
   const root = new Context()
@@ -124,6 +161,9 @@ export async function mountPlugin(opts = {}) {
   // 新宿主（0.1.7+）= SettingsForms 形状（configure/describe/update/replace/mutate）。
   if (opts.settings !== undefined) root.provide(/** @type {any} */ ('settings'), opts.settings)
   await mount(SessionStore)
+  // Session data 服务：持久化 provider 缺席时 create/fork 仍可用（不落盘），
+  // 让重放路径的 fork 源是 service-backed 的（ArraySessionData 不能 fork）。
+  await mount(PersistedSessionDataService)
   await mount(CommandRuntime)
   const plugin = await import('../../index.mjs')
   // 默认关闭自动间隔快照（openStep 的 step/start 会触发）：既有测试断言的是
@@ -143,8 +183,9 @@ export async function mountPlugin(opts = {}) {
   // 合成绝对路径（跨平台）：session 头校验要求绝对路径，Windows 风格 'C:/…'
   // 在 Linux 上只是相对路径。目录无需真实存在——快照 walk 读不到即得空快照。
   const cwd = opts.cwd ?? path.resolve('/work', 'proj')
-  const session = root.sessions.create(SessionId(opts.sessionId ?? 'session-under-test'), { meta: { cwd } })
+  const session = await createLiveSession(root, opts.sessionId ?? 'session-under-test', { cwd })
   const agent = { id: session.id, session }
+  let sessionSerial = 0
   return {
     root,
     records,
@@ -153,8 +194,8 @@ export async function mountPlugin(opts = {}) {
     globalOf,
     agent,
     session,
-    makeSession: (dir = cwd) => {
-      const s = root.sessions.create(undefined, { meta: { cwd: dir } })
+    makeSession: async (dir = cwd) => {
+      const s = await createLiveSession(root, `session-${++sessionSerial}`, { cwd: dir })
       return { session: s, agent: { id: s.id, session: s } }
     },
     dispose: async () => {

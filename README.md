@@ -7,13 +7,13 @@
 
 # dsh-checkpoint-rewind
 
-当前版本 `0.6.38`。
+当前版本 `0.6.39`。
 
 **把「回到第 N 步」变成一条命令——工作区、配置、会话三态检查点，经确认后一次回滚。**
 
 面向 DeepSeek Harness 的 rewind 能力接缝插件：每次变更前用无副作用的 git 原语捕获工作区，回退时先守护、再恢复文件、再恢复配置、最后 fork 会话——原会话历史一行不丢。
 
-最近一次核验：DeepSeek Harness `dsh-v0.2.3-alpha.1`（2026-11-22）。
+最近一次核验：DeepSeek Harness `dsh-v0.2.3-alpha.4`（2026-12-05）。
 
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
@@ -116,7 +116,7 @@ dsh plugin --profile <name> add dsh-checkpoint-rewind
 2. **四种捕获触发** —— 在每次变更工具执行前（`fs/write-intent`、`fs/edit-intent`、`tools/pre-execute`）、自动间隔（`autoCheckpoint`，默认每步）、手动（`/checkpoint` 与 `checkpoint` 工具）、以及每次回退前的守护检查点。
 3. **git 优先的 provider** —— `git stash create` / `commit-tree` 生成未引用快照对象，绝不触碰工作树、索引或历史；恢复仅限工作树且路径显式。非 git 目录（以及尚无 HEAD 的仓库）降级为带硬链接复用的增量 `copy` provider。
 4. **一键回滚** —— `/rewind workspace|session|config|all <target>` 恢复所选状态；`preview` 是只读影响报告，`diff <a> <b>` 比较两个检查点，`clear` 删除它们（本会话；`clear --all` 覆盖所有会话与工作区）。
-5. **fork 化会话回退** —— 会话回退通过官方 `SessionStore.fork` 原语把事件重放到检查点边界，生成新的子会话（宿主无 fork 或检查点无边界时回落到 `sessions.create` 种子路径）；原会话保留其完整历史。
+5. **fork 化会话回退** —— 会话回退通过官方 `Session.readonlyView().fork` 原语把事件重放到检查点边界，生成新的子会话（检查点无边界时回落到 `ctx.sessionData.create` 种子路径）；原会话保留其完整历史。
 6. **设置页时间线** —— `Plugins → Checkpoints` 标签页渲染会话的检查点，并附带两两之间的逐行 diff（`diffRenderer`），支持逐文件选择恢复（`selectiveRestore`）。
 
 ### 命令与工具面
@@ -195,7 +195,7 @@ capture ── fs/write-intent · fs/edit-intent · tools/pre-execute (prepend, 
 /rewind <target> ── confirm (userQuestions / approval, fail-closed) ──▶ guard checkpoint
              ├─ workspace: provider.restore(ref)  (restore | reset-hard)
              ├─ config:   settings write-back (persisted on the profile patch)
-             └─ session:  SessionStore.fork(source, boundary) → new child session (original untouched)
+             └─ session:  Session.readonlyView().fork(childId, { at: boundary }) → new child session (original untouched)
 ```
 
 完整决策记录、事件词汇表与 provider 接缝契约：[ARCHITECTURE.md](ARCHITECTURE.md)。

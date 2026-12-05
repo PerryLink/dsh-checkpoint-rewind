@@ -182,7 +182,7 @@ describe('活配置：设置页编辑就地生效（不重挂插件）', () => {
     // 设置页编辑 snapshotDir；新会话（无去重基线）在更新后的目录落盘 —— 若解析
     // 缓存未失效，仍会写进原目录。
     commitRef(refs.snapshotDir, second)
-    const other = app.makeSession(cwd)
+    const other = await app.makeSession(cwd)
     openStep(other.session, 1, 1)
     await dispatchPreExecute(app.root, other.agent, 'write')
     const records = await waitForRecordsFor(app.records, other.session.id, 1)

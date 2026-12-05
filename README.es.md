@@ -11,7 +11,9 @@
 
 Un plugin de costura de capacidad (capability-seam) para DeepSeek Harness: captura el espacio de trabajo con primitivas git sin efectos secundarios antes de cada mutación y, al rebobinar, primero guarda, luego restaura archivos, luego la configuración y por último bifurca la sesión — el historial de la sesión original nunca se trunca.
 
-Última verificación: DeepSeek Harness `dsh-v0.2.3-alpha.1` (2026-11-22).
+Última verificación: DeepSeek Harness.
+
+Última verificación: DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-05).
 
 [Instalar](#instalación-en-tres-pasos) · [Configuración](#configuración) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
@@ -114,7 +116,7 @@ dsh plugin --profile <name> add dsh-checkpoint-rewind
 2. **Cuatro disparadores de captura** — antes de cada herramienta mutante (`fs/write-intent`, `fs/edit-intent`, `tools/pre-execute`), en intervalo automático (`autoCheckpoint`, por defecto cada paso), manualmente (`/checkpoint` y la herramienta `checkpoint`) y como guardián antes de cada reversión.
 3. **Proveedor con git primero** — `git stash create` / `commit-tree` producen objetos de instantánea sin referencia que nunca tocan tu árbol de trabajo, índice ni historial; la restauración es solo del árbol de trabajo y explícita por rutas. Los directorios sin git (y los repos con HEAD nonato) degradan a un proveedor `copy` incremental con reutilización por hardlinks.
 4. **Reversión en un solo paso** — `/rewind workspace|session|config|all <target>` restaura los estados elegidos; `preview` es un informe de impacto de solo lectura, `diff <a> <b>` compara dos checkpoints y `clear` los elimina (esta sesión; `clear --all` abarca todas las sesiones y espacios de trabajo).
-5. **Reversión de sesión por fork** — la reversión de sesión reproduce los eventos hasta el límite del checkpoint mediante la primitiva oficial `SessionStore.fork` en una sesión hija nueva (con repliegue a la ruta semilla `sessions.create` cuando el host no tiene fork o el checkpoint no tiene límite); la sesión original conserva todo su historial.
+5. **Reversión de sesión por fork** — la reversión de sesión reproduce los eventos hasta el límite del checkpoint mediante la primitiva oficial `Session.readonlyView().fork` en una sesión hija nueva (con repliegue a la ruta semilla `ctx.sessionData.create` cuando el checkpoint no tiene límite); la sesión original conserva todo su historial.
 6. **Línea de tiempo en la página de configuración** — la pestaña `Plugins → Checkpoints` muestra los checkpoints de la sesión con diffs línea a línea por pares (`diffRenderer`) y restauración selectiva por archivo (`selectiveRestore`).
 
 ### Superficie de comandos y herramientas
@@ -193,7 +195,7 @@ capture ── fs/write-intent · fs/edit-intent · tools/pre-execute (prepend, 
 /rewind <target> ── confirm (userQuestions / approval, fail-closed) ──▶ guard checkpoint
              ├─ workspace: provider.restore(ref)  (restore | reset-hard)
              ├─ config:   settings write-back (persisted on the profile patch)
-             └─ session:  SessionStore.fork(source, boundary) → new child session (original untouched)
+             └─ session:  Session.readonlyView().fork(childId, { at: boundary }) → new child session (original untouched)
 ```
 
 Registro completo de decisiones, vocabulario de eventos y contrato de la costura de proveedores: [ARCHITECTURE.md](ARCHITECTURE.md).

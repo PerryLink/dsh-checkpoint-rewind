@@ -73,7 +73,10 @@ declare module '@deepseek-ai/dsh-llm' {
   }
 }
 
-declare module '@deepseek-ai/dsh-session' {
+// 0.2.3-alpha.4 把事件映射移到 ./types 模块并由根 index 再导出；对根模块做
+// interface 声明合并只会在根命名空间新建一个同名接口，改不到 SessionEventType
+// 引用的原始接口。必须对真正的声明模块（./types 子路径）做增强。
+declare module '@deepseek-ai/dsh-session/types' {
   interface SessionEventMap {
     /**
      * 一条三态检查点被捕获（log-only）。

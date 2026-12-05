@@ -15,7 +15,7 @@
 //   diff <a> <b> 两两对比；clear 清空。回滚前展示三态 diff 摘要并过确认门
 //   （userQuestions/approval，失败关闭），然后：保护检查点 → 工作区恢复
 //   （restore 安全覆盖 / reset-hard CC 对标模式）→ 配置还原（持久写回设置面）
-//   → 会话回退（sessions.create(id,{seed}) 官方重放：以事件游标
+//   → 会话回退（官方 fork / sessionData 重放：以事件游标
 //   为界 seed 出全新子会话，原会话不破坏）。
 // - 记录存 ctx.storageDomain 域 'checkpoints'；checkpoint/* 会话事件经自适应门
 //   append（宿主收录该类型或支持 ignorable 信封才写，见 lib/gate.mjs）。
@@ -31,8 +31,9 @@
 // 把 profile 卡在 pending）。
 
 import { randomUUID } from 'node:crypto'
-import { Context } from '@deepseek-ai/cordis'
-import SessionStore, { KNOWN_SESSION_EVENT_TYPES, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
+import { KNOWN_SESSION_EVENT_TYPES, SessionId, SessionLogOffset, SessionSeq, checkSessionLog } from '@deepseek-ai/dsh-session'
+import { Session } from '@deepseek-ai/dsh-session-store'
+import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import {
@@ -122,19 +123,22 @@ function sessionEvents(session) {
 
 /**
  * 宿主 append 是否盖章 ignorable 信封（运行时能力探测）。
- * 在全新 detached Context 上构造 SessionStore（绝不接入宿主持久化，探测
- * 会话不落盘）：追加一条带 { ignorable: true } 的探测事件并回读信封标记。
- * alpha.5 的 append 不盖章 ignorable 信封（第三参为 SurfaceIntent，无 ignorable
- * 键）→ 标记缺失 → false（门保持关闭）；支持 ignorable 信封的宿主 → true
- * （checkpoint/* 以 ignorable 落盘）。
- * 探测留下的空壳 Context/SessionStore 不持有宿主句柄、定时器或监听器，
+ * 在 ArraySessionData + Session.fromData 构造的 detached 会话上探测（绝不
+ * 接入宿主持久化，探测会话不落盘）：追加一条带 { ignorable: true } 的探测
+ * 事件并回读信封标记。0.2.3-alpha.4 的 append 第三参是 SurfaceIntent（无
+ * ignorable 键）→ 标记缺失 → false（门保持关闭）；支持 ignorable 信封的宿主
+ * → true（checkpoint/* 以 ignorable 落盘）。
+ * 探测留下的 detached Session/SessionData 不持有宿主句柄、定时器或监听器，
  * 返回后即成为 GC 垃圾，无需（也没有 API 可）显式收尾。
  * @returns {boolean} 宿主支持 ignorable 信封。
  */
 export function probeIgnorableAppend() {
   try {
-    const store = new SessionStore(new Context())
-    const session = store.create()
+    const id = SessionId('probe')
+    // snapshot 模式校验：header/seed 缺省时合成最小 header（isSeeded: false、
+    // 空日志），与旧 probe 的 store.create() 构造等价。
+    const data = new ArraySessionData(checkSessionLog(id, undefined, undefined, undefined, 'snapshot'))
+    const session = Session.fromData(data, { mode: 'create' })
     // append 的类型签名只有 (type, data) 两参；探测信封需要第三参（宿主若支持
     // ignorable 信封会盖章）。运行时按实际宿主能力处理，类型上放开第三参。
     /** @type {(type: string, data: object, envelope: { ignorable: boolean }) => unknown} */
@@ -1447,36 +1451,80 @@ export async function apply(ctx, config = {}) {
     return { durable: false, note: 'no settings service attached: config restored in-process only (a harness restart reloads cordis.yml defaults)' }
   }
 
+  /** 重放子会话的本地序号（新 API 无 store 自增 id，沿用旧 `session-<n>` 形状）。 */
+  let replayChildSerial = 0
+
   /**
-   * 会话回退：官方重放 —— 以检查点边界为界 seed 出全新子会话。优先走
-   * SessionStore.fork（边界前缀深拷贝，fork 自行设定 isSeeded /
-   * inheritedEventCount / cwd；0.2.2-rc.3 起 ordinary fork 不再记录
-   * parentSession，该字段留给 subagent 的直接创建者）。宿主无 fork 时手搓
-   * 回退：create + 显式 `inheritedEventCount: seed.length` + `meta.isSeeded:
-   * true`（两者必须同批——宿主对 seeded 构造校验三条），并由本插件显式写入
-   * parentSession。原会话完整保留（非破坏，CC 差异化）。
+   * 会话回退：官方重放 —— 以检查点边界为界 seed 出全新子会话。边界存在时
+   * 走 Session.readonlyView().fork（0.2.3-alpha.4 的 fork 原语：边界前缀
+   * 深拷贝，fork 自行设定 isSeeded / inheritedEventCount / cwd）。无边界
+   * （空种子全新子会话）时走 ctx.sessionData.create + prepare：显式
+   * `inheritedEventCount: seed.length` + `meta.isSeeded: true`（两者必须同批
+   * ——宿主对 seeded 构造校验三条），并由本插件显式写入 parentSession。
+   * 两条路径都经 prepare → data.flush() → enter → announce 发布进 store（新
+   * API 必须显式 childId、fork 是异步的）。原会话完整保留（非破坏，CC 差异化）。
    * @param {import('@deepseek-ai/dsh-session').Session} source - 源会话。
    * @param {import('./types.d.ts').CheckpointRecord} record - 目标检查点。
-   * @returns {import('@deepseek-ai/dsh-session').Session} 子会话。
+   * @returns {Promise<import('@deepseek-ai/dsh-session').Session>} 子会话。
    */
-  function replaySession(source, record) {
+  async function replaySession(source, record) {
     const boundary = typeof record.sessionBoundary === 'number' ? record.sessionBoundary : undefined
-    if (boundary !== undefined && typeof ctx.sessions.fork === 'function') {
-      // 官方 fork：边界前缀深拷贝进子会话（fork 自行设定 isSeeded /
-      // inheritedEventCount / cwd；rc.3 起不再记录 parentSession）。
-      // boundary 是现有事件 seq，按 SessionSeq 品牌构造（运行时即原数字）。
-      return ctx.sessions.fork(source, SessionSeq(boundary))
+    // 新 API 没有 store 自增 id：沿用旧宿主的 `session-<n>` 形状，跳过 store
+    // 里已存在的会话（旧 store 的 mint 循环同语义）。
+    let childId
+    do childId = SessionId(`session-${++replayChildSerial}`)
+    while (ctx.sessions.get(childId) !== undefined)
+    /** @type {import('@deepseek-ai/dsh-session-data').SessionData} */
+    let childData
+    if (boundary !== undefined) {
+      // 官方 fork：boundary 是现有事件 seq，按 SessionSeq 品牌构造（运行时即
+      // 原数字）。显式写入 parentSession，保持旧宿主 fork 的来源链。
+      childData = await source.readonlyView().fork(childId, {
+        at: SessionSeq(boundary),
+        meta: { parentSession: source.id },
+      })
+    } else {
+      // 无闭合边界（空种子全新子会话）：prepare 只构造，data 必须由 sessionData
+      // 服务创建（组合里没有该服务时失败关闭，由阶段 3 报告 partial）。
+      const sessionData = /** @type {import('@deepseek-ai/dsh-session-data').SessionDataService | undefined} */ (ctx.get('sessionData'))
+      if (sessionData === undefined) {
+        throw new Error('the sessionData service is not composed in this profile: cannot create the replay child session')
+      }
+      const seed = replaySeedOf(sessionEvents(source), boundary)
+      const meta = {
+        ...(typeof source.header?.cwd === 'string' && source.header.cwd.length > 0 ? { cwd: source.header.cwd } : {}),
+        parentSession: source.id,
+        isSeeded: true,
+      }
+      childData = await sessionData.create(childId, meta, {
+        seed,
+        inheritedEventCount: SessionLogOffset(seed.length),
+      })
     }
-    // 手搓回退：无闭合边界（空种子全新子会话）或宿主无 fork 时 —— create +
-    // 显式 `inheritedEventCount: seed.length` + `meta.isSeeded: true`
-    // （两者必须同批——宿主对 seeded 构造校验三条）。
-    const seed = replaySeedOf(sessionEvents(source), boundary)
-    const meta = {
-      ...(typeof source.header?.cwd === 'string' && source.header.cwd.length > 0 ? { cwd: source.header.cwd } : {}),
-      parentSession: source.id,
-      isSeeded: true,
+    // 与官方 create 等价的生命周期事务：prepare → flush → enter → announce，
+    // enter/close 的所有权放进 effect（插件卸载时关闭 data 并从 store 移除）。
+    const child = ctx.sessions.prepare(childData, { mode: 'create' })
+    try {
+      await childData.flush()
+    } catch (error) {
+      // flush 失败时 data 还没交给 store/effect：在这里释放写句柄，避免泄漏。
+      await childData.close().catch(() => {})
+      throw error
     }
-    return ctx.sessions.create(undefined, { seed, inheritedEventCount: SessionLogOffset(seed.length), meta })
+    ctx.effect(function* () {
+      const detach = ctx.sessions.enter(child)
+      try {
+        ctx.sessions.announce(child)
+      } catch (error) {
+        detach()
+        throw error
+      }
+      yield async () => {
+        await childData.close().catch(() => {})
+        detach()
+      }
+    }, `${PLUGIN_NAME}: replay child session`)
+    return child
   }
 
   /**
@@ -1722,7 +1770,7 @@ export async function apply(ctx, config = {}) {
     // 阶段 3：会话回退（seed 重放新子会话；失败仅报告，原会话不受影响）。
     if (targets.session) {
       try {
-        const child = replaySession(session, record)
+        const child = await replaySession(session, record)
         segments.session = { childSessionId: child.id, seedLength: child.inheritedEventCount }
         injectReplayNotice(child, record, segments, guard)
         logger.info(`rewind phase 3 ok: replayed session ${child.id} from checkpoint ${record.id} (boundary ${record.sessionBoundary ?? 'none'})`)
