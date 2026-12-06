@@ -67,6 +67,10 @@ try {
       ?? new Error(`loader entry ${failedEntry.options.id ?? ''} failed without a recorded error`)
   }
 
+  // Cordis 4.2 activates Loader rows on later ticks; wait for the persisted
+  // session-data service before using it (slower CI runners otherwise race).
+  for (let i = 0; i < 200 && ctx.get('sessionData') === undefined; i += 1) await new Promise(resolve => setTimeout(resolve, 20))
+
   // Authoritative registries carry the plugin's contributions.
   // 0.2.3-alpha.4：create 拆成 sessionData.create → prepare → flush →
   // enter/announce（显式 id；enter/close 的所有权放进 root fiber 的 effect）。
