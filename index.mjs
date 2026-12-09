@@ -1130,9 +1130,15 @@ export async function apply(ctx, config = {}) {
 
   // --- checkpoint 模型工具（可选能力：tools 服务装配时注册；配置可关）。
   ctx.inject(['tools'], (toolsCtx) => {
+    /** @type {(() => unknown) | undefined} */
+    let dispose
     const update = () => {
+      // 配置热更新会重复调用 update：先释放上一次注册，否则宿主报
+      // `tool "checkpoint" is already registered`（issue #46）。
+      dispose?.()
+      dispose = undefined
       if (getLive().checkpointTool === true) {
-        toolsCtx.effect(() => toolsCtx.tools.register(defineTool({
+        dispose = toolsCtx.effect(() => toolsCtx.tools.register(defineTool({
           name: CHECKPOINT_TOOL,
           description: 'Capture a manual unified checkpoint of the current session: workspace files (git snapshot), session event cursor, and plugin configuration, with an optional note. Use /rewind later to restore any of the three states. Checkpoints are additive and need no approval.',
           parameters: {
@@ -1172,7 +1178,11 @@ export async function apply(ctx, config = {}) {
     }
     const unwatch = onLiveChange(update)
     update()
-    toolsCtx.effect(() => () => { unwatch() }, `${PLUGIN_NAME}.checkpoint-tool.watch`)
+    toolsCtx.effect(() => () => {
+      unwatch()
+      dispose?.()
+      dispose = undefined
+    }, `${PLUGIN_NAME}.checkpoint-tool.watch`)
   })
 
   /**

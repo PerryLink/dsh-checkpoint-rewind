@@ -67,6 +67,26 @@ describe('copy provider', () => {
     assert.deepEqual(manifest.files.map((entry) => entry.rel).sort(), ['a.txt', 'dir/b.txt'])
   })
 
+  it('合法文件名含 ".." 子串（[...slug].md.ts 等）可再次快照并恢复', async () => {
+    const cwd = await makeWorkspace({
+      '[...slug].md.ts': 'S1',
+      'a..b.txt': 'D1',
+      'dir..old/file..txt': 'N1',
+    })
+    const { provider } = await makeProvider()
+    const ws = { cwd, key: cwd }
+    const first = await provider.snapshot(ws, { triggerTool: 'bash' })
+    assertSnapshot(first)
+    // 第二次快照要读上一份清单：旧判据（rel.includes('..')）会在这里误杀，
+    // 之后每次快照/恢复都永久失败。
+    const second = await provider.snapshot(ws, { triggerTool: 'bash', previousRef: first.ref })
+    assert.equal(second, null, '内容未变 → 去重')
+    await fs.writeFile(path.join(cwd, '[...slug].md.ts'), 'S2!')
+    const restored = await provider.restore(ws, first.ref)
+    assert.equal(restored.restored, 3)
+    assert.equal(await fs.readFile(path.join(cwd, '[...slug].md.ts'), 'utf8'), 'S1')
+  })
+
   it('snapshot 排除 .git 与配置排除项（node_modules）', async () => {
     const cwd = await makeWorkspace({
       'a.txt': 'A',
@@ -260,6 +280,23 @@ describe('copy provider', () => {
     manifest.files[0].rel = '../evil.txt'
     await fs.writeFile(manifestPath, JSON.stringify(manifest), 'utf8')
     await assert.rejects(() => provider.restore(ws, snapshot.ref), /not a safe relative path/)
+  })
+
+  it('restore：清单相对路径按段拒绝穿越（含反斜杠形式）', async () => {
+    const cwd = await makeWorkspace({ 'a.txt': 'A1' })
+    const { provider, snapshotDir } = await makeProvider()
+    const ws = { cwd, key: cwd }
+    const snapshot = await provider.snapshot(ws, { triggerTool: 'bash' })
+    assertSnapshot(snapshot)
+    const manifestPath = path.join(snapshotBaseDir(snapshotDir, cwd), snapshot.ref, 'manifest.json')
+    const original = JSON.parse(await fs.readFile(manifestPath, 'utf8'))
+    for (const rel of ['../evil.txt', 'dir/../../evil.txt', '..\\evil.txt', 'dir\\..\\..\\evil.txt']) {
+      const manifest = structuredClone(original)
+      manifest.files[0].rel = rel
+      await fs.writeFile(manifestPath, JSON.stringify(manifest), 'utf8')
+      await assert.rejects(() => provider.restore(ws, snapshot.ref), /not a safe relative path/, rel)
+    }
+    assert.equal(await fs.readFile(path.join(cwd, 'a.txt'), 'utf8'), 'A1', '工作区未被触碰')
   })
 
   it('discard 删除快照目录；孤儿 .tmp 目录在下次 snapshot 前清理', async () => {

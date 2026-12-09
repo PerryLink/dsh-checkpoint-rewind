@@ -191,6 +191,39 @@ describe('活配置：设置页编辑就地生效（不重挂插件）', () => {
     assert.equal(await hasSnapshotUnder(first, secondRef), false, '原目录不再增长')
     await app.dispose()
   })
+
+  it('checkpointTool 连续热更新两次不重复注册（issue #46）', async () => {
+    const { config, refs } = volatileConfig({
+      checkpointTool: true,
+      autoCheckpoint: { enabled: false, intervalMinutes: 0 },
+    })
+    const tools = new Map()
+    let registrations = 0
+    const registry = {
+      register(/** @type {any} */ def) {
+        if (tools.has(def.name)) throw new Error(`tool "${def.name}" is already registered`)
+        registrations += 1
+        tools.set(def.name, def)
+        return () => { tools.delete(def.name) }
+      },
+    }
+    const app = await mountPlugin({ tools: registry, config })
+    assert.equal(tools.size, 1, '初始注册一次')
+
+    // 每一轮都触发两次活配置更新：先关（释放注册）再开（重新注册）。
+    // 旧实现在"再开"时直接重复 register，这里会抛 already registered。
+    for (let round = 0; round < 2; round++) {
+      commitRef(refs.checkpointTool, false)
+      await dispatchPreExecute(app.root, app.agent, 'read')
+      assert.equal(tools.size, 0, `第 ${round + 1} 轮关闭后旧注册已释放`)
+      commitRef(refs.checkpointTool, true)
+      await dispatchPreExecute(app.root, app.agent, 'read')
+      assert.equal(tools.size, 1, `第 ${round + 1} 轮重新注册后仍只有一个 checkpoint`)
+    }
+    assert.equal(registrations, 3, '初始 1 次 + 两轮各 1 次')
+    await app.dispose()
+    assert.equal(tools.size, 0, '卸载时释放注册')
+  })
 })
 
 describe('/rewind config 写回（两代宿主各自的写回面）', () => {
