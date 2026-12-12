@@ -130,14 +130,18 @@ function sessionEvents(session) {
  * → true（checkpoint/* 以 ignorable 落盘）。
  * 探测留下的 detached Session/SessionData 不持有宿主句柄、定时器或监听器，
  * 返回后即成为 GC 垃圾，无需（也没有 API 可）显式收尾。
+ * @param {import('@deepseek-ai/dsh-session-data').SessionDataService} [sessionData] -
+ *   宿主当前挂载的 sessionData 服务：detached 数据只绑定它做 state 读取（append 不落盘，
+ *   本探测也不读 state）；缺失时 0.3.0+ 的二参构造无法成立 → 失败关闭（false）。
  * @returns {boolean} 宿主支持 ignorable 信封。
  */
-export function probeIgnorableAppend() {
+export function probeIgnorableAppend(sessionData) {
   try {
+    if (sessionData === undefined) return false
     const id = SessionId('probe')
     // snapshot 模式校验：header/seed 缺省时合成最小 header（isSeeded: false、
     // 空日志），与旧 probe 的 store.create() 构造等价。
-    const data = new ArraySessionData(checkSessionLog(id, undefined, undefined, undefined, 'snapshot'))
+    const data = new ArraySessionData(checkSessionLog(id, undefined, undefined, undefined, 'snapshot'), sessionData)
     const session = Session.fromData(data, { mode: 'create' })
     // append 的类型签名只有 (type, data) 两参；探测信封需要第三参（宿主若支持
     // ignorable 信封会盖章）。运行时按实际宿主能力处理，类型上放开第三参。
@@ -340,7 +344,7 @@ export async function apply(ctx, config = {}) {
   const logger = ctx.logger(PLUGIN_NAME)
   /** @type {(message: string) => void} */
   const warn = (message) => logger.warn(message)
-  const eventGate = makeEventGate(KNOWN_SESSION_EVENT_TYPES, probeIgnorableAppend())
+  const eventGate = makeEventGate(KNOWN_SESSION_EVENT_TYPES, probeIgnorableAppend(ctx.get('sessionData')))
   /** @type {(session: import('@deepseek-ai/dsh-session').Session, type: string, data: object) => void} */
   const appendEvent = (session, type, data) => maybeAppendSessionEvent(session, type, data, eventGate, warn)
 

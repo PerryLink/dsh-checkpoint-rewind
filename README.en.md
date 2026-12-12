@@ -7,13 +7,13 @@
 
 # dsh-checkpoint-rewind
 
-Current version `0.6.39`.
+Current version `0.6.40`.
 
 **Turn “back to step N” into one command — three-state workspace, config, and session checkpoints, rolled back in one approved transaction.**
 
 A rewind capability-seam plugin for DeepSeek Harness: capture the workspace with side-effect-free git primitives before every mutation, then guard, restore files, restore config, and fork the session — the original session history is never truncated.
 
-Last verified on DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-05).
+Last verified on DeepSeek Harness `dsh-v0.3.0-alpha.1` (2026-12-12).
 
 [Install](#three-step-setup) · [Configuration](#configuration) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 

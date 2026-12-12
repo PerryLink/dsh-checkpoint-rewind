@@ -151,11 +151,12 @@ describe('checkpoints 投影单元（真注册表接线）', () => {
     assert.equal(typeof value, 'string', 'checkpoints 键由本单元供给，wire 值是单行字符串')
     assert.equal(value, 'cp:2 | #? | last #? [manual] t2s1 | sess t1s1')
     // 折叠**状态**形状未变（这正是 stateVersion 保持 0、旧持久行无需迁移的理由）：
-    // checkpoint() 暴露持久行里的 val。
-    const rows = root.sessionProjections.checkpoint(session)
+    // 0.3 移除 registry.checkpoint()：持久行里的折叠状态改由数据自身的
+    // State Map 读取（guide session-state-map 的迁移第 3 条）。
+    const rows = session.readonlyView().getStates()
     /** 折叠状态是宿主投影的私有形状（本仓只断言其字段，不引用宿主类型）——
      *  故此处显式断言成测试所需的窄形状，避免 `unknown` 索引报 TS7053/TS2322。 */
-    const state = /** @type {Record<string, { stepEndSeq?: number, sessionBoundary?: number }> | undefined} */ (rows.checkpoints?.val)
+    const state = /** @type {Record<string, { stepEndSeq?: number, sessionBoundary?: number }> | undefined} */ (rows.states.checkpoints)
     assert.equal(state?.['cp-1']?.stepEndSeq, 12)
     assert.equal(state?.['cp-1']?.sessionBoundary, 5)
 
