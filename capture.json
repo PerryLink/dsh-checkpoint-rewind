@@ -1,18 +1,63 @@
 {
   "schema": "dsh-capture/v1",
   "repository": "dsh-checkpoint-rewind",
-  "storyboard": [
-    "$ node --test test/checkpoints.test.mjs"
+  "kind": "real-screenshot",
+  "real": true,
+  "capturedAt": "2026-12-13",
+  "dshVersion": "dsh-v0.3.0-rc.1",
+  "surface": "Settings -> Checkpoints (settings.section, id checkpoints)",
+  "command": [
+    "DSH_HOME=$(mktemp -d /tmp/asset-b3a-cr2-XXXX) dsh plugin --profile web add <path-to-this-checkout>",
+    "DSH_HOME=<the-same-temp-dir> dsh web --no-open --port 3153",
+    "node capture.mjs  # Playwright Chromium 1440x900 --no-sandbox, token URL parsed from the start log and never recorded"
   ],
-  "commands": [
-    "node --test test/checkpoints.test.mjs"
-  ],
-  "renderer": "plugins/_archive/growth/2026-10-17/asset-tools/render.mjs",
-  "size": {
-    "hero": "1280x720",
-    "gif": "960x540",
-    "gifSeconds": 4
+  "environment": {
+    "dsh": "DeepSeek Harness 0.3.0-rc.1 local build (web UI footer: 0.3.0-rc.1-bb6cdc3-dirty)",
+    "home": "isolated temporary DSH_HOME; the host profile and user session data were not touched",
+    "workspace": "a throwaway git repository under /tmp (git provider), reset-free for the capture",
+    "browser": "Chromium 149 / Playwright 1.61.1, headless, --no-sandbox",
+    "viewport": "1440x900, deviceScaleFactor 1",
+    "theme": "light (default)"
   },
-  "illustrative": true,
-  "illustrativeNote": "Images are illustrative mockups rendered from real command output, not screenshots."
+  "dataProvenance": "The single ordinary chat turn that gives the session turn/step history was answered by a local keyless fixture model route (mock-usage/deepseek-v4-flash) installed only in the capture profile; its text is fixture text, not a real DeepSeek response. Everything the hero shows after that is the shipped plugin's own machinery: the /checkpoint command ran in the real host, the git snapshots were taken from a real worktree (workspace tree SHAs), the storage domain wrote the records, and the Settings section rendered them through its real remote invocations.",
+  "storyboard": [
+    "goto the tokenized web URL and dismiss the first-run Preview Notice (Continue)",
+    "open a session in the throwaway git workspace",
+    "send one ordinary turn so the session has turn/step history (checkpoint boundaries need it)",
+    "run three real workspace mutations, and run /checkpoint note <text> after each: baseline before refactor, add mul helper, docs update",
+    "open Settings via the account menu (menuitem Settings) -> nav row Checkpoints"
+  ],
+  "selectors": {
+    "settingsDialog": "[role=\"dialog\"][data-shortcut-modal=\"settings\"]",
+    "settingsNav": "[role=\"dialog\"][data-shortcut-modal=\"settings\"] nav button",
+    "checkpointsNav": "settingsNav button:has-text(\"Checkpoints\")",
+    "tabRoot": "[data-dsh-checkpoint-rewind]",
+    "rowActions": "tabRoot button:has-text(\"Select as A (older)\") / button:has-text(\"Select as B (newer)\")",
+    "refreshButton": "tabRoot button:has-text(\"Refresh\")"
+  },
+  "assertions": [
+    "the Settings dialog is visible and the Checkpoints nav row is the active one (aria-current=true)",
+    "the timeline header reads \"4 of 4 checkpoints · 618 B stored (limits: 50 per session, 512.0 MiB total)\"",
+    "three manual rows render with real notes and real git tree SHAs: docs update #13c84027 (2 files, 339 B, tree 10cd45d9), add mul helper #5cb890d5 (2 files, 208 B, tree 346d0348), baseline before refactor #e2c7bf75 (1 file, 71 B, tree c62c71f9)",
+    "one auto row renders: #472e687a (0 files, 0 B, tree f5627726, fresh context)",
+    "every row carries the trigger kind badge (manual / auto), the provider (git), turn/step, a capture timestamp, and the per-file selective-restore entry point (Restore files…)",
+    "all four rows are in the replay-ready or fresh-context state the plugin reports for their session cursor"
+  ],
+  "blockedSurfaces": [
+    "pairwise diff: selecting one checkpoint as A and another as B was exercised, but the settings section unmounted before rendering the diff view in this host build, so the hero does not claim the diff pane. Repeat the storyboard on a fixed host build to capture it.",
+    "guard / mutation rows: no tool-calling model was available in the keyless capture profile, so no mutating tool ran inside the session; the three manual checkpoints are the real rows."
+  ],
+  "assets": {
+    "hero": "docs/assets/dsh-checkpoint-rewind-hero-real.png",
+    "heroSize": "1440x900",
+    "heroBytes": 142521,
+    "superseded": [
+      "docs/assets/dsh-checkpoint-rewind-hero-en-light.webp",
+      "docs/assets/dsh-checkpoint-rewind-hero-en-dark.webp",
+      "docs/assets/dsh-checkpoint-rewind-hero-zh-light.webp",
+      "docs/assets/dsh-checkpoint-rewind-hero-zh-dark.webp",
+      "docs/assets/dsh-checkpoint-rewind-hero.png"
+    ],
+    "note": "The superseded banners are kept in docs/assets/ as archived illustrative mockups and are no longer referenced by the READMEs."
+  }
 }

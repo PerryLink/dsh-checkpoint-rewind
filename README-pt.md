@@ -1,9 +1,8 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-hero-en-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-hero-en-light.webp" width="100%" alt="Banner do dsh-checkpoint-rewind: voltar a qualquer passo — espaço de trabalho, configuração e sessão como um checkpoint de três estados; à direita, a linha do tempo de Checkpoints com linhas guardião / automático / manual, um diff de três estados e a ação copiar /rewind">
-</picture>
+<a href="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-hero-real.png"><img src="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-hero-real.png" width="100%" alt="Captura real: a linha do tempo Settings -> Checkpoints na Web UI do DeepSeek Harness — quatro checkpoints reais capturados pelo plugin em um repositório git descartável: três linhas manual (docs update / add mul helper / baseline before refactor) e uma automática, cada uma com seu tree SHA real, contagem de arquivos/bytes e ações de restauração"></a>
+
+*Captura real (2026-12-13, Web UI do DeepSeek Harness `dsh-v0.3.0-rc.1` em 1440x900): Settings -> Checkpoints, com quatro checkpoints reais capturados pelo plugin em um repositório git descartável (3 manual + 1 auto) e 618 B armazenados no total. O comando de captura, os seletores e as asserções estão em <a href="capture.json">capture.json</a>; os banners ilustrativos anteriores ficam arquivados em `docs/assets/` e não são mais referenciados nos READMEs.*
 
 # dsh-checkpoint-rewind
 

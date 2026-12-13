@@ -1,9 +1,8 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-hero-en-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-hero-en-light.webp" width="100%" alt="dsh-checkpoint-rewind बैनर: किसी भी चरण पर वापस — वर्कस्पेस, कॉन्फ़िग और सत्र एक तीन-अवस्था चेकपॉइंट के रूप में; दाईं ओर सेटिंग्स का चेकपॉइंट टाइमलाइन: गार्ड / ऑटो / मैन्युअल पंक्तियाँ, तीन-अवस्था diff और /rewind कॉपी करने की क्रिया">
-</picture>
+<a href="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-hero-real.png"><img src="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-hero-real.png" width="100%" alt="वास्तविक स्क्रीनशॉट: DeepSeek Harness Web UI का Settings -> Checkpoints टाइमलाइन — प्लगइन ने एक अस्थायी git वर्कस्पेस में चार वास्तविक चेकपॉइंट कैप्चर किए: तीन manual पंक्तियाँ (docs update / add mul helper / baseline before refactor) और एक auto पंक्ति, हर पंक्ति में असली git tree SHA, फ़ाइल/बाइट गणना और रिस्टोर विकल्प"></a>
+
+*वास्तविक कैप्चर (2026-12-13, DeepSeek Harness `dsh-v0.3.0-rc.1` Web UI, 1440x900): Settings -> Checkpoints, प्लगइन द्वारा अस्थायी git वर्कस्पेस में कैप्चर किए गए चार वास्तविक चेकपॉइंट (3 manual + 1 auto) और कुल 618 B संग्रहित। कैप्चर कमांड, चयनकर्ता और अभिकथन <a href="capture.json">capture.json</a> में हैं; पुराने दोहरे-थीम वाले इलस्ट्रेटिव hero webp `docs/assets/` में संग्रहित हैं और README में उनका संदर्भ नहीं है।*
 
 # dsh-checkpoint-rewind
 

@@ -1,13 +1,12 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-hero-zh-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-hero-zh-light.webp" width="100%" alt="dsh-checkpoint-rewind 横幅：回到任意一步——工作区、配置、会话三态检查点，一条经批准的命令回退；右侧是设置页的检查点时间线：保护 / 自动 / 手动三行、三态对比与复制 /rewind 入口">
-</picture>
+<a href="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-hero-real.png"><img src="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-hero-real.png" width="100%" alt="真实截图：DeepSeek Harness Web UI 的设置 → 检查点时间线——插件在临时 git 工作区里真实捕获的 4 个检查点：3 条 manual（docs update / add mul helper / baseline before refactor）与 1 条 auto，每行带真实 tree SHA、文件/字节计数与恢复入口"></a>
+
+*真实截图（2026-12-13，DeepSeek Harness `dsh-v0.3.0-rc.1` Web UI，1440×900）：设置 → 检查点，插件在临时 git 工作区里真实捕获的 4 个检查点（3 manual + 1 auto），顶部合计 618 B 存储。采集命令、选择器与断言见 <a href="capture.json">capture.json</a>；此前的双主题示意 hero webp 仍保留在 `docs/assets/`，不再被 README 引用。*
 
 # dsh-checkpoint-rewind
 
-当前版本 `0.6.43`。
+当前版本 `0.6.44`。
 
 **把「回到第 N 步」变成一条命令——工作区、配置、会话三态检查点，经确认后一次回滚。**
 
@@ -439,7 +438,7 @@ npm run lint               # oxlint
 | `client/` | 设置页时间线（浏览器半） |
 | `cordis.patch.yml` | bundle 声明：`insert` checkpoint-rewind 行 |
 | `test/` | 单测 + `test/integration/` 组装式集成验证 |
-| `docs/assets/` | README 配图（hero 横幅 + 深浅双版结构图） |
+| `docs/assets/` | README 配图（真实截图 hero + 深浅双版结构图；旧双主题示意 hero 仅存档） |
 | `scripts/` | 机械门禁 + README 配图生成脚本 |
 | `ARCHITECTURE.md` | 三角色 seam 架构图与全部设计决策 |
 

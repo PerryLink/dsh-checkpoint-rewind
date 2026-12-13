@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.6.44] - 2026-12-13
+
+### Changed
+
+- **Real screenshot hero.** The five READMEs now show `docs/assets/dsh-checkpoint-rewind-hero-real.png` — a real 1440×900 screenshot of the Settings → Checkpoints timeline captured in the DeepSeek Harness `dsh-v0.3.0-rc.1` Web UI (2026-12-13) with four real checkpoints (three manual, one auto) from a throwaway git workspace. `capture.json`/`screenshots.json` switch to `"real": true` and record the capture command, selectors and assertions; the previous dual-theme webp banners remain archived in `docs/assets/` as illustrative mockups. No code/API change.
+
 ## [0.6.43] - 2026-12-13
 
 ### Changed

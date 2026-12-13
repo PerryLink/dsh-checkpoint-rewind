@@ -1,13 +1,12 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-hero-en-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-hero-en-light.webp" width="100%" alt="dsh-checkpoint-rewind banner: rewind a step — workspace, config, and session as one three-state checkpoint; on the right, the Settings checkpoint timeline with guard / auto / manual rows, a three-state diff, and the copy /rewind action">
-</picture>
+<a href="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-hero-real.png"><img src="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-hero-real.png" width="100%" alt="Real screenshot: the Settings -> Checkpoints timeline in the DeepSeek Harness Web UI — four real checkpoints captured by the plugin in a throwaway git workspace: three manual rows (docs update / add mul helper / baseline before refactor) and one auto row, each with its real git tree SHA, file/byte counts and restore entry points"></a>
+
+*Real capture (2026-12-13, DeepSeek Harness `dsh-v0.3.0-rc.1` Web UI at 1440x900): Settings -> Checkpoints, with four real checkpoints captured by the plugin in a throwaway git workspace (3 manual + 1 auto) and 618 B stored in total. Capture command, selectors and assertions are in <a href="capture.json">capture.json</a>; the previous dual-theme illustrative hero webp files remain archived under `docs/assets/` and are no longer referenced by the READMEs.*
 
 # dsh-checkpoint-rewind
 
-Current version `0.6.43`.
+Current version `0.6.44`.
 
 **Turn “back to step N” into one command — three-state workspace, config, and session checkpoints, rolled back in one approved transaction.**
 

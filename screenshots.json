@@ -1,10 +1,19 @@
 [
   {
-    "path": "docs/assets/dsh-checkpoint-rewind-hero.png",
+    "path": "docs/assets/dsh-checkpoint-rewind-hero-real.png",
     "kind": "hero",
-    "alt": "dsh-checkpoint-rewind build output",
-    "caption": "Illustrative mockup: rendered from dsh-checkpoint-rewind build.",
-    "illustrative": true
+    "real": true,
+    "capturedAt": "2026-12-13",
+    "dshVersion": "dsh-v0.3.0-rc.1",
+    "alt": "Real screenshot: the dsh-checkpoint-rewind Settings -> Checkpoints page in the DeepSeek Harness Web UI — the checkpoint timeline with three manual rows (docs update, add mul helper, baseline before refactor) and one auto row, each with its git tree SHA, file/byte count, session cursor state and restore actions",
+    "caption": "Real screenshot: DeepSeek Harness dsh-v0.3.0-rc.1 Web UI → Settings → Checkpoints, four real capture runs of the plugin in a throwaway git workspace, with real tree SHAs, per-row file/byte counts and the 618 B storage summary.",
+    "assertions": [
+      "Settings dialog visible with Checkpoints nav active",
+      "Summary: 4 of 4 checkpoints · 618 B stored",
+      "Three manual rows with notes and real git tree SHAs",
+      "One auto row marked fresh context",
+      "Every row offers Select as A/B and Restore files…"
+    ]
   },
   {
     "path": "docs/assets/dsh-checkpoint-rewind-demo.gif",
