@@ -1,7 +1,7 @@
 {
   "name": "dsh-checkpoint-rewind",
   "description": "Unified DSH checkpoints: session + workspace + config three-state snapshots with one-shot rollback — /checkpoint and /rewind commands, a checkpoint tool, automatic interval snapshots, a Settings page timeline with pairwise diffs, and seed-replay session rollback via the official session fork/sessionData APIs",
-  "version": "0.6.41",
+  "version": "0.6.42",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/PerryLink/dsh-checkpoint-rewind.git"
@@ -37,10 +37,10 @@
     "client",
     "cordis.patch.yml",
     "README.md",
-    "README.en.md",
-    "README.es.md",
-    "README.pt.md",
-    "README.hi.md",
+    "README-en.md",
+    "README-es.md",
+    "README-pt.md",
+    "README-hi.md",
     "ARCHITECTURE.md",
     "CHANGELOG.md",
     "SECURITY.md",
