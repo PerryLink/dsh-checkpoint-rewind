@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Docs: refresh the verified-host row in all five READMEs to `dsh-v0.3.0-rc.1` (2026-12-12) and update the stated npm pin to `0.3.0-rc.1` to match `package.json`. No code/API change.
+
 ## [0.6.44] - 2026-12-13
 
 ### Changed
