@@ -3,12 +3,14 @@
     "path": "docs/assets/dsh-checkpoint-rewind-hero.png",
     "kind": "hero",
     "alt": "dsh-checkpoint-rewind build output",
-    "caption": "Real dsh-checkpoint-rewind build."
+    "caption": "Illustrative mockup: rendered from dsh-checkpoint-rewind build.",
+    "illustrative": true
   },
   {
     "path": "docs/assets/dsh-checkpoint-rewind-demo.gif",
     "kind": "demo",
     "alt": "Animated dsh-checkpoint-rewind terminal session",
-    "caption": "The same run, assembled line by line."
+    "caption": "Illustrative mockup: The same run, assembled line by line.",
+    "illustrative": true
   }
 ]

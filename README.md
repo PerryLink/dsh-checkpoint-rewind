@@ -7,7 +7,7 @@
 
 # dsh-checkpoint-rewind
 
-当前版本 `0.6.42`。
+当前版本 `0.6.43`。
 
 **把「回到第 N 步」变成一条命令——工作区、配置、会话三态检查点，经确认后一次回滚。**
 
@@ -40,9 +40,9 @@ dsh plugin --profile <name> add dsh-checkpoint-rewind
 
 ## 它是什么
 
-![dsh-checkpoint-rewind 真实终端运行](https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-demo.gif)
+![dsh-checkpoint-rewind 终端输出示意渲染](https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-demo.gif)
 
-*本仓库一次真实运行的动图回放。*
+*示意动图（Illustrative mockup）：由本仓库真实命令输出渲染的示意帧，不是真实截图。*
 
 `dsh-checkpoint-rewind` 捕获一个**三态统一检查点**——工作区、会话游标与插件配置——并用一条经批准的命令恢复其中一个或全部。工作区快照优先走无副作用的 git 原语（`stash create` / `commit-tree`），非 git 目录（以及尚无 HEAD 的仓库）自动降级为带硬链接复用的增量 `copy` 快照。会话回退不截断原会话：它从检查点边界 fork 出一个新的子会话，原会话保留完整历史。变更工具执行前、自动间隔、手动 `/checkpoint` 以及每次回退前都会自动捕获；设置页还提供一条带逐行 diff 的检查点时间线。
 

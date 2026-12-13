@@ -47,9 +47,9 @@ O `dsh-checkpoint-rewind` captura um **checkpoint unificado de três estados** �
   <img src="https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-flow-v5-light.svg" width="100%" alt="Estrutura: captura antes de cada mutação → deduplicação por passo → os provedores git / copy convergem em um único registro checkpoints → /rewind → confirmação → checkpoint guardião → restauração de espaço de trabalho, configuração e sessão (sessão bifurcada por último)">
 </picture>
 
-![dsh-checkpoint-rewind: execução real de terminal](https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-demo.gif)
+![dsh-checkpoint-rewind: mockup ilustrativo (saída real renderizada) de terminal](https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-demo.gif)
 
-*Repetição animada de uma execução real registrada neste repositório.*
+*Mockup ilustrativo: quadros animados renderizados a partir da saída real do comando neste repositório (não é uma captura de tela).*
 
 ## Instalação em três passos
 
@@ -210,7 +210,7 @@ O plugin devolve o id da nova sessão no resultado do comando (`session: <id>`) 
 
 ### Verificação de integração
 
-Uma execução real de integração headless montada (`npm run test:integration`) percorre o fluxo completo: o agente modifica arquivos em dois turnos, depois `/rewind preview` inspeciona o impacto somente leitura (sem porta de confirmação, sem gravações) e `/rewind <id>` restaura os arquivos e reproduz a sessão em uma sessão filha nova. A execução verifica o conteúdo dos arquivos, o contexto filho reproduzido, o checkpoint guardião e que os arquivos criados após o checkpoint sobrevivam — para os fluxos dos provedores copy e git (o fluxo git também verifica que `HEAD` e o reflog não são tocados). O driver fica em `test/integration/rewind-headless.mjs`.
+Uma mockup ilustrativo (saída real renderizada) de integração headless montada (`npm run test:integration`) percorre o fluxo completo: o agente modifica arquivos em dois turnos, depois `/rewind preview` inspeciona o impacto somente leitura (sem porta de confirmação, sem gravações) e `/rewind <id>` restaura os arquivos e reproduz a sessão em uma sessão filha nova. A execução verifica o conteúdo dos arquivos, o contexto filho reproduzido, o checkpoint guardião e que os arquivos criados após o checkpoint sobrevivam — para os fluxos dos provedores copy e git (o fluxo git também verifica que `HEAD` e o reflog não são tocados). O driver fica em `test/integration/rewind-headless.mjs`.
 
 ## Configuração
 

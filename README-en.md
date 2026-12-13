@@ -7,7 +7,7 @@
 
 # dsh-checkpoint-rewind
 
-Current version `0.6.42`.
+Current version `0.6.43`.
 
 **Turn “back to step N” into one command — three-state workspace, config, and session checkpoints, rolled back in one approved transaction.**
 
@@ -129,9 +129,9 @@ dsh plugin --profile <name> add dsh-checkpoint-rewind
 
 ### Examples
 
-![dsh-checkpoint-rewind: real terminal run](https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-demo.gif)
+![dsh-checkpoint-rewind: illustrative terminal-output render](https://raw.githubusercontent.com/PerryLink/dsh-checkpoint-rewind/main/docs/assets/dsh-checkpoint-rewind-demo.gif)
 
-*Animated replay of a real run recorded in this repository.*
+*Illustrative mockup: animated frames rendered from the real command output in this repository (not a screenshot).*
 
 These are the plugin's real entry points; install once, then call one.
 
