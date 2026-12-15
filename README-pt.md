@@ -17,7 +17,7 @@ Um plugin de costura de capacidade (capability-seam) para o DeepSeek Harness: ca
 [Instalar](#instalação-em-três-passos) · [Configuração](#configuração) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.1%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibilidade)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.1%20%3C0.4.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibilidade)
 [![npm](https://img.shields.io/npm/v/dsh-checkpoint-rewind?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-checkpoint-rewind)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-checkpoint-rewind/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-checkpoint-rewind/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24-339933?style=flat-square&labelColor=2B3245)](#compatibilidade)
@@ -399,7 +399,7 @@ Evidência estática: `dsh-plugin-doctor` K10–K13 reportam `pass` em todas as 
 
 | Superfície | Status |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1` (tag do GitHub, verificado em 2026-12-12; pin npm `0.3.0-rc.1`, peers `>=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.2-0 <0.3.0`) (adaptado em 2026-11-18): o host removeu `@deepseek-ai/dsh-settings-file` e substituiu a superfície de registro por namespace de `ctx.settings` por `SettingsForms`, que projeta o `Config` de cada entrada do Loader no formulário de configuração e persiste as edições no patch do perfil — os campos de configuração do plugin agora são declarados `volatile()` e lidos ao vivo, codecs estritos de typert carregam apenas sua fábrica `create()`, e o aviso de rewind declara seu próprio `kind` de fonte de mensagem. O caminho legado `settings.register` é mantido para hosts `0.1.5-rc.2`/`0.1.6-alpha.2`. Verificado em 2026-11-18 contra o checkout `dsh-v0.1.7-alpha.1` (typecheck contra a superfície de tipos alpha.1 + suíte unitária completa + integração headless montada). |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1` (tag do GitHub, verificado em 2026-12-12; pin npm `0.3.0-rc.1`, faixas peer em [`docs/compatibility.md`](docs/compatibility.md)) (adaptado em 2026-11-18): o host removeu `@deepseek-ai/dsh-settings-file` e substituiu a superfície de registro por namespace de `ctx.settings` por `SettingsForms`, que projeta o `Config` de cada entrada do Loader no formulário de configuração e persiste as edições no patch do perfil — os campos de configuração do plugin agora são declarados `volatile()` e lidos ao vivo, codecs estritos de typert carregam apenas sua fábrica `create()`, e o aviso de rewind declara seu próprio `kind` de fonte de mensagem. O caminho legado `settings.register` é mantido para hosts `0.1.5-rc.2`/`0.1.6-alpha.2`. Verificado em 2026-11-18 contra o checkout `dsh-v0.1.7-alpha.1` (typecheck contra a superfície de tipos alpha.1 + suíte unitária completa + integração headless montada). |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | Plataformas | Todas (comandos e listeners do host; linha do tempo opcional na página de configuração via a capacidade settings) |
 | Modelo | Qualquer (sem chamadas de modelo — instantâneas e restaurações são determinísticas) |

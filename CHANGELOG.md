@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.6.45] - 2026-12-15
+
+### Fixed
+
+- Security, correctness, documentation, and DSH 0.3.x compatibility fixes from the 2026-12-14 audit; peer dependencies aligned to the 0.3 line.
+
 ### Fixed
 
 - Docs: refresh the verified-host row in all five READMEs to `dsh-v0.3.0-rc.1` (2026-12-12) and update the stated npm pin to `0.3.0-rc.1` to match `package.json`. No code/API change.

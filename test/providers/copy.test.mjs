@@ -485,6 +485,30 @@ describe('copy provider', () => {
     await assert.rejects(() => provider.preview({ cwd, key: cwd }, '../evil'), /not a safe snapshot id/)
   })
 
+  it('preview：目标被换成符号链接 → 与 restore 一样拒绝', async (t) => {
+    if (!(await requireSymlink(t))) return
+    const cwd = await makeWorkspace({ 'a.txt': 'A1' })
+    const outside = await fs.mkdtemp(path.join(os.tmpdir(), 'dsh-rewind-outside-'))
+    const { provider } = await makeProvider()
+    const ws = { cwd, key: cwd }
+    const snapshot = await provider.snapshot(ws, { triggerTool: 'bash' })
+    assertSnapshot(snapshot)
+    await fs.rm(path.join(cwd, 'a.txt'))
+    await fs.symlink(path.join(outside, 'victim.txt'), path.join(cwd, 'a.txt'))
+    await assert.rejects(() => provider.preview(ws, snapshot.ref), /symbolic links are refused/)
+  })
+
+  it('snapshot：已取消的 signal 不落盘并清理临时目录', async () => {
+    const cwd = await makeWorkspace({ 'a.txt': 'A1' })
+    const { provider, snapshotDir } = await makeProvider()
+    const ws = { cwd, key: cwd }
+    const controller = new AbortController()
+    controller.abort(new Error('cancelled'))
+    await assert.rejects(() => provider.snapshot(ws, { triggerTool: 'bash', signal: controller.signal }), /cancelled/)
+    const base = snapshotBaseDir(snapshotDir, cwd)
+    assert.deepEqual(await fs.readdir(base).catch(() => []), [], 'no tmp or final snapshot directory remains')
+  })
+
   it('dynamic getter: excludeGlobs and snapshotDir update without provider reconstruction', async () => {
     const cwd = await makeWorkspace({ 'keep.txt': 'K', 'ignore1.log': 'L1', 'ignore2.tmp': 'T2' })
     let currentExclude = ['*.log']
