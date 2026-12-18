@@ -10,9 +10,8 @@
 
 DeepSeek Harness के लिए rewind capability-seam प्लगइन: हर बदलाव से पहले बिना दुष्प्रभाव वाले git primitives से वर्कस्पेस कैप्चर करें, और वापसी पर पहले गार्ड, फिर फ़ाइलें, फिर कॉन्फ़िग, और अंत में सत्र fork करें — मूल सत्र का इतिहास कभी नहीं कटता।
 
-अंतिम सत्यापन: DeepSeek Harness.
 
-अंतिम सत्यापन: DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+अंतिम सत्यापन: DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-18).
 
 [इंस्टॉल](#तीन-चरणों-में-शुरुआत) · [कॉन्फ़िगरेशन](#कॉन्फ़िगरेशन) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -399,7 +398,7 @@ git-provider स्नैपशॉट पर कोई ref नहीं रख�
 
 | सतह | स्थिति |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1` (GitHub tag, 2026-12-12 को सत्यापित; npm pin `0.3.0-rc.1`, peer रेंज [`docs/compatibility.md`](docs/compatibility.md) में) (2026-11-18 को अनुकूलित): host ने `@deepseek-ai/dsh-settings-file` हटाया और `ctx.settings` की namespace-registration सतह को `SettingsForms` से बदला, जो हर Loader प्रविष्टि के `Config` को सेटिंग्स फ़ॉर्म में प्रोजेक्ट करता है और संपादन profile patch पर persist करता है — प्लगइन कॉन्फ़िग फ़ील्ड अब `volatile()` घोषित और live पढ़े जाते हैं, typert strict codecs केवल अपनी `create()` फ़ैक्टरी रखते हैं, और rewind सूचना अपना message-source `kind` घोषित करती है। पुराना `settings.register` पथ `0.1.5-rc.2`/`0.1.6-alpha.2` hosts के लिए रखा गया है। 2026-11-18 को `dsh-v0.1.7-alpha.1` checkout के विरुद्ध सत्यापित (alpha.1 प्रकार-सतह के विरुद्ध typecheck + पूरी unit suite + assembled-headless integration)। |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.4` (GitHub tag, 2026-12-18 को सत्यापित; npm pin `0.3.0-rc.4`, peer रेंज [`docs/compatibility.md`](docs/compatibility.md) में) (2026-11-18 को अनुकूलित): host ने `@deepseek-ai/dsh-settings-file` हटाया और `ctx.settings` की namespace-registration सतह को `SettingsForms` से बदला, जो हर Loader प्रविष्टि के `Config` को सेटिंग्स फ़ॉर्म में प्रोजेक्ट करता है और संपादन profile patch पर persist करता है — प्लगइन कॉन्फ़िग फ़ील्ड अब `volatile()` घोषित और live पढ़े जाते हैं, typert strict codecs केवल अपनी `create()` फ़ैक्टरी रखते हैं, और rewind सूचना अपना message-source `kind` घोषित करती है। पुराना `settings.register` पथ `0.1.5-rc.2`/`0.1.6-alpha.2` hosts के लिए रखा गया है। 2026-11-18 को `dsh-v0.1.7-alpha.1` checkout के विरुद्ध सत्यापित (alpha.1 प्रकार-सतह के विरुद्ध typecheck + पूरी unit suite + assembled-headless integration)। |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | प्लेटफ़ॉर्म | सभी (host कमांड + listeners; settings क्षमता से वैकल्पिक सेटिंग्स पेज टाइमलाइन) |
 | मॉडल | कोई भी (कोई मॉडल कॉल नहीं — स्नैपशॉट और बहाली नियतात्मक हैं) |

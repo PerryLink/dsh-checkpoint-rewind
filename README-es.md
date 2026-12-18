@@ -10,9 +10,8 @@
 
 Un plugin de costura de capacidad (capability-seam) para DeepSeek Harness: captura el espacio de trabajo con primitivas git sin efectos secundarios antes de cada mutación y, al rebobinar, primero guarda, luego restaura archivos, luego la configuración y por último bifurca la sesión — el historial de la sesión original nunca se trunca.
 
-Última verificación: DeepSeek Harness.
 
-Última verificación: DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+Última verificación: DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-18).
 
 [Instalar](#instalación-en-tres-pasos) · [Configuración](#configuración) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -399,7 +398,7 @@ Evidencia estática: `dsh-plugin-doctor` K10–K13 informan `pass` en todas las 
 
 | Superficie | Estado |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1` (tag de GitHub, verificado 2026-12-12; pin npm `0.3.0-rc.1`, rangos peer en [`docs/compatibility.md`](docs/compatibility.md)) (adaptado 2026-11-18): el host eliminó `@deepseek-ai/dsh-settings-file` y sustituyó la superficie de registro por espacio de nombres de `ctx.settings` por `SettingsForms`, que proyecta el `Config` de cada entrada del Loader en el formulario de configuración y persiste las ediciones en el patch del perfil — los campos de configuración del plugin ahora se declaran `volatile()` y se leen en vivo, los codecs estrictos de typert solo llevan su fábrica `create()`, y el aviso de rewind declara su propio `kind` de fuente de mensaje. La ruta legacy `settings.register` se mantiene para hosts `0.1.5-rc.2`/`0.1.6-alpha.2`. Verificado el 2026-11-18 contra el checkout `dsh-v0.1.7-alpha.1` (typecheck contra la superficie de tipos alpha.1 + suite unitaria completa + integración headless ensamblada). |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.4` (tag de GitHub, verificado 2026-12-18; pin npm `0.3.0-rc.4`, rangos peer en [`docs/compatibility.md`](docs/compatibility.md)) (adaptado 2026-11-18): el host eliminó `@deepseek-ai/dsh-settings-file` y sustituyó la superficie de registro por espacio de nombres de `ctx.settings` por `SettingsForms`, que proyecta el `Config` de cada entrada del Loader en el formulario de configuración y persiste las ediciones en el patch del perfil — los campos de configuración del plugin ahora se declaran `volatile()` y se leen en vivo, los codecs estrictos de typert solo llevan su fábrica `create()`, y el aviso de rewind declara su propio `kind` de fuente de mensaje. La ruta legacy `settings.register` se mantiene para hosts `0.1.5-rc.2`/`0.1.6-alpha.2`. Verificado el 2026-11-18 contra el checkout `dsh-v0.1.7-alpha.1` (typecheck contra la superficie de tipos alpha.1 + suite unitaria completa + integración headless ensamblada). |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | Plataformas | Todas (comandos y listeners del host; línea de tiempo opcional en la página de configuración vía la capacidad settings) |
 | Modelo | Cualquiera (sin llamadas a modelos — las instantáneas y restauraciones son deterministas) |
