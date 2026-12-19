@@ -1993,3 +1993,10 @@ export {
   validateCheckpointSettings,
   CheckpointPanelService,
 }
+export {
+  isSqliteFamilyFile,
+  checkGitRestoreGuard,
+  assertExplicitHunkConfirmation,
+  retryOnWindowsFileLock,
+  UndoRedoChain,
+} from './lib/restore-guard.mjs'
