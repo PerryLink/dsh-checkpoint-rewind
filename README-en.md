@@ -6,7 +6,7 @@
 
 # dsh-checkpoint-rewind
 
-Current version `0.6.47`.
+Current version `0.6.48`.
 
 **Turn “back to step N” into one command — three-state workspace, config, and session checkpoints, rolled back in one approved transaction.**
 
