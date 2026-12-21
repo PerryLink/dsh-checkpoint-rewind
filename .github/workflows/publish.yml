@@ -20,7 +20,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: '22'
+          node-version: 24
           # No registry-url: it writes //registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}
           # into .npmrc, and with the secret retired that line is an empty bearer
           # token - the registry answers 404 on PUT instead of letting npm perform

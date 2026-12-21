@@ -1,6 +1,6 @@
 {
   "name": "dsh-checkpoint-rewind",
-  "description": "Unified DSH checkpoints: session + workspace + config three-state snapshots with one-shot rollback — /checkpoint and /rewind commands, a checkpoint tool, automatic interval snapshots, a Settings page timeline with pairwise diffs, and seed-replay session rollback via the official session fork/sessionData APIs",
+  "description": "Unified checkpoints for DeepSeek Harness: session, workspace, and config three-state snapshots with one-shot rollback via /checkpoint, /rewind, auto-interval snapshots, a Settings timeline with pairwise diffs, and official session-fork replay.",
   "version": "0.6.48",
   "repository": {
     "type": "git",
@@ -218,8 +218,8 @@
     "cordis-plugin"
   ],
   "engines": {
-    "node": "^22.19.0 || >=24.0.0",
-    "dsh": ">=0.2.1-0 <0.4.0-0 || >=0.2.2-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0"
+    "node": ">=24.9.0 <25",
+    "dsh": ">=0.3.0-rc.4 <0.4.0-0"
   },
   "license": "Apache-2.0",
   "funding": {

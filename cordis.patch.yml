@@ -1,6 +1,6 @@
 # dsh-checkpoint-rewind bundle patch: mount the checkpoint/rewind plugin.
 - insert:
-    - id: checkpoint-rewind
+    - id: perrylink-checkpoint-rewind
       name: dsh-checkpoint-rewind
       config:
         enabled: true
