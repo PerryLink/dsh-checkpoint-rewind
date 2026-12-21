@@ -1,7 +1,7 @@
 {
   "name": "dsh-checkpoint-rewind",
   "description": "Unified checkpoints for DeepSeek Harness: session, workspace, and config three-state snapshots with one-shot rollback via /checkpoint, /rewind, auto-interval snapshots, a Settings timeline with pairwise diffs, and official session-fork replay.",
-  "version": "0.6.48",
+  "version": "0.6.49",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/PerryLink/dsh-checkpoint-rewind.git"

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.6.49] - 2026-12-21
+
+- Maintenance release: sync the latest repository state, metadata and documentation.
+
 ## [0.6.48] - 2026-12-20
 
 - Add v2 modules, tests and main-entry wiring.
