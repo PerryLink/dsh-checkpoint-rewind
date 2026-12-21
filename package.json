@@ -47,6 +47,7 @@
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
     "PRIVACY.md",
+    "docs/*.md",
     "docs/assets/*",
     "icon.svg",
     "locale/*.json"
@@ -68,7 +69,11 @@
       "fs:read",
       "sessions:read"
     ],
-    "labels": []
+    "labels": [
+      "checkpoint",
+      "rewind",
+      "git-safety"
+    ]
   },
   "dshWorkshop": {
     "schema": "omdsh-workshop-package/v1",
@@ -205,17 +210,14 @@
   },
   "keywords": [
     "deepseek-harness",
-    "dsh",
     "dsh-plugin",
+    "cordis-plugin",
     "rewind",
     "checkpoint",
     "snapshot",
     "session-replay",
     "session-fork",
-    "config-restore",
-    "workspace-safety",
-    "undo",
-    "cordis-plugin"
+    "workspace-safety"
   ],
   "engines": {
     "node": ">=24.9.0 <25",

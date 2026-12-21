@@ -14,12 +14,5 @@
       "One auto row marked fresh context",
       "Every row offers Select as A/B and Restore files…"
     ]
-  },
-  {
-    "path": "docs/assets/dsh-checkpoint-rewind-demo.gif",
-    "kind": "demo",
-    "alt": "Animated dsh-checkpoint-rewind terminal session",
-    "caption": "Illustrative mockup: The same run, assembled line by line.",
-    "illustrative": true
   }
 ]
