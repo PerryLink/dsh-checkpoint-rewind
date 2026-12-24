@@ -10,7 +10,7 @@
 *DeepSeek Harness के लिए एकीकृत चेकपॉइंट: `/checkpoint` और `/rewind` के माध्यम से वन-शॉट रोलबैक के साथ सेशन, वर्कस्पेस और कॉन्फ़िग के त्रि-स्तरीय स्नैपशॉट, ऑटो-इंटरवल स्नैपशॉट, पेयरवाइज़ डिफ़ के साथ सेटिंग्स टाइमलाइन और आधिकारिक सेशन-फ़ॉर्क रीप्ले।*
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0` (सत्यापित `v0.3.0-rc.4`) · Node `>=24.9.0 <25` · Apache-2.0 · सामुदायिक प्लगइन, DeepSeek से संबद्ध नहीं · [简体中文](README.md) | [English](README-en.md) | [Español](README-es.md) | [Português](README-pt.md) | हिन्दी
+DSH `>=0.4.0-alpha.1 <0.5.0-0` (सत्यापित `v0.4.0-alpha.1`) · Node `>=24.9.0 <25` · Apache-2.0 · सामुदायिक प्लगइन, DeepSeek से संबद्ध नहीं · [简体中文](README.md) | [English](README-en.md) | [Español](README-es.md) | [Português](README-pt.md) | हिन्दी
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -109,7 +109,7 @@ dsh plugin --profile web add dsh-checkpoint-rewind
 
 ## संगतता
 
-- **DeepSeek Harness**: `>=0.3.0-rc.4 <0.4.0-0` (आधिकारिक `Session.readonlyView().fork` और `checkpoints` प्रोजेक्शन)।
+- **DeepSeek Harness**: `>=0.4.0-alpha.1 <0.5.0-0` (आधिकारिक `Session.readonlyView().fork` और `checkpoints` प्रोजेक्शन)।
 - **Node.js**: `>=24.9.0 <25`।
 - **Cordis / Schemastery**: `@deepseek-ai/cordis ^4.0.5-alpha.1 || ~4.2.0-alpha.4`, `@deepseek-ai/schemastery ^3.18.5-alpha.1 || ~3.20.0-alpha.4`।
 - **शुद्ध ESM**: बिना किसी नेटिव निर्भरता के Linux, macOS और Windows पर चलता है।

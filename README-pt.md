@@ -10,7 +10,7 @@
 *Checkpoints unificados para o DeepSeek Harness: snapshots triplos de sessão, workspace e configuração com reversão em um comando via `/checkpoint`, `/rewind`, snapshots automáticos por intervalo, linha do tempo em Configurações com diffs em pares e repetição oficial por fork de sessão.*
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0` (verificado `v0.3.0-rc.4`) · Node `>=24.9.0 <25` · Apache-2.0 · Plugin comunitário, sem afiliação com a DeepSeek · [简体中文](README.md) | [English](README-en.md) | [Español](README-es.md) | Português | [हिन्दी](README-hi.md)
+DSH `>=0.4.0-alpha.1 <0.5.0-0` (verificado `v0.4.0-alpha.1`) · Node `>=24.9.0 <25` · Apache-2.0 · Plugin comunitário, sem afiliação com a DeepSeek · [简体中文](README.md) | [English](README-en.md) | [Español](README-es.md) | Português | [हिन्दी](README-hi.md)
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -109,7 +109,7 @@ A tabela abaixo cobre as 8 configurações mais comuns. Consulte [docs/configura
 
 ## Compatibilidade
 
-- **DeepSeek Harness**: `>=0.3.0-rc.4 <0.4.0-0` (`Session.readonlyView().fork` oficial e projeção `checkpoints`).
+- **DeepSeek Harness**: `>=0.4.0-alpha.1 <0.5.0-0` (`Session.readonlyView().fork` oficial e projeção `checkpoints`).
 - **Node.js**: `>=24.9.0 <25`.
 - **Cordis / Schemastery**: `@deepseek-ai/cordis ^4.0.5-alpha.1 || ~4.2.0-alpha.4`, `@deepseek-ai/schemastery ^3.18.5-alpha.1 || ~3.20.0-alpha.4`.
 - **ESM puro**: Executa em Linux, macOS e Windows sem dependências nativas.
