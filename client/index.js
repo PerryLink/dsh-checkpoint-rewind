@@ -782,7 +782,7 @@ window.__ModuleLoader__.load({
       ctx.effect(function () { return ctx.locale.register(NS, locales) }, 'dsh-checkpoint-rewind: dictionaries')
       ctx.effect(function () { installStyles() }, 'dsh-checkpoint-rewind: stylesheet')
       await ctx.remote.$mount({ package: 'dsh-checkpoint-rewind', descriptors: PANEL_INVOCATIONS })
-      ctx.inject(['remote.checkpointPanel'], function (scope) {
+      ctx.inject(['remote:checkpointPanel'], function (scope) {
         var t = scope.locale.bind(NS)
         var timeline = function (args) { return Promise.resolve(scope.remote.checkpointPanel.timeline(args && args.limit)).then(unwrap) }
         var diff = function (from, to) { return Promise.resolve(scope.remote.checkpointPanel.diff(from, to)).then(unwrap) }
