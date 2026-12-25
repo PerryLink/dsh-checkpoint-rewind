@@ -1766,6 +1766,19 @@ export async function apply(ctx, config = {}) {
       segments.workspace = { restored: restore.restored, mode: useResetHard ? WORKSPACE_RESTORE_MODES.RESET_HARD : WORKSPACE_RESTORE_MODES.RESTORE }
       notes.push(...(restore.notes ?? []))
       logger.info(`rewind phase 1 ok: ${segments.workspace.mode} restored ${restore.restored} file(s) from checkpoint ${record.id} (${record.provider})`)
+      try {
+        ctx.emit?.('checkpoint/restore', {
+          checkpointId: record.id,
+          workspaceKey: workspaceKeyOf(cwd),
+          cwd,
+          provider: record.provider,
+          mode: segments.workspace.mode,
+          restored: restore.restored,
+          paths: Array.isArray(parsed.files) ? parsed.files : [],
+        })
+      } catch (emitError) {
+        logger.warn(`checkpoint/restore listener threw: ${messageOf(emitError)}`)
+      }
     }
 
     // 阶段 2：配置还原（settings 命名空间写回；失败不阻断会话回退，报告 partial）。
