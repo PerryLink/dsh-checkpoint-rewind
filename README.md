@@ -10,7 +10,7 @@
 *Unified checkpoints for DeepSeek Harness: session, workspace, and config three-state snapshots with one-shot rollback via `/checkpoint`, `/rewind`, auto-interval snapshots, a Settings timeline with pairwise diffs, and official session-fork replay.*
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0`（已验证 `v0.3.0-rc.4`） · Node `>=24.9.0 <25` · Apache-2.0 · 社区插件，与 DeepSeek 官方无关 · 简体中文 | [English](README-en.md)
+DSH `>=0.3.0-rc.4 <0.5.0-0`（已验证 `v0.3.0-rc.4`） · Node `>=24.9.0 <25` · Apache-2.0 · 社区插件，与 DeepSeek 官方无关 · 简体中文 | [English](README-en.md)
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -109,7 +109,7 @@ dsh plugin --profile web add dsh-checkpoint-rewind
 
 ## 兼容性
 
-- **DeepSeek Harness**：`>=0.3.0-rc.4 <0.4.0-0`（适配官方 `Session.readonlyView().fork` 与 `checkpoints` 会话投影）。
+- **DeepSeek Harness**：`>=0.3.0-rc.4 <0.5.0-0`（适配官方 `Session.readonlyView().fork` 与 `checkpoints` 会话投影）。
 - **Node.js**：`>=24.9.0 <25`。
 - **Cordis / Schemastery**：`@deepseek-ai/cordis ^4.0.5-alpha.1 || ~4.2.0-alpha.4`、`@deepseek-ai/schemastery ^3.18.5-alpha.1 || ~3.20.0-alpha.4`。
 - **纯 ESM**：支持 Linux、macOS 与 Windows，零原生依赖。
