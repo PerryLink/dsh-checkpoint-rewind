@@ -372,7 +372,7 @@ describe('copy provider', () => {
     const snapshot = await provider.snapshot(ws, { triggerTool: 'bash' })
     assertSnapshot(snapshot)
     await fs.rm(path.join(cwd, 'dir'), { recursive: true, force: true })
-    await fs.symlink(outside, path.join(cwd, 'dir'))
+    await fs.symlink(outside, path.join(cwd, process.platform === 'win32' ? 'junction' : 'dir'))
     await assert.rejects(() => provider.restore(ws, snapshot.ref), /symbolic links are refused/)
     assert.deepEqual(await fs.readdir(outside), [], '外部目录未被写入')
   })
