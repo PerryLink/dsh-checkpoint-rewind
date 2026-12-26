@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.6.52] - 2026-12-26
+
+- feat(rewind): emit checkpoint/restore event on workspace restore and add .gitattributes
+
 ## [0.6.51] - 2026-12-24
 
 - Compatibility: align with DeepSeek Harness 0.4.0-alpha.1 (`dsh-v0.4.0-alpha.1`); refresh devDependencies/toolchain pins, append-only peer/engines clauses, and the five-language README verification stamps.
