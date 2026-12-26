@@ -57,6 +57,19 @@ declare module '@deepseek-ai/cordis' {
      */
     'fs/write-intent'(target: { path?: string, key?: string }, actor: object | null, next: () => any): any
     'fs/edit-intent'(target: { path?: string, key?: string }, actor: object | null, next: () => any): any
+    /**
+     * 工作区文件从检查点恢复成功（三态事务的 workspace 段完成后广播）。
+     * 供 dsh-lsp-actions 重同步文档缓存、dsh-audit-log 写入防篡改审计等旁路消费者使用。
+     */
+    'checkpoint/restore'(payload: {
+      checkpointId: string
+      workspaceKey: string
+      cwd: string
+      provider: 'git' | 'copy'
+      mode: 'reset-hard' | 'restore'
+      restored: number
+      paths: string[]
+    }): void
   }
 }
 
