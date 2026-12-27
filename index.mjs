@@ -757,6 +757,19 @@ export async function apply(ctx, config = {}) {
       const forceCapture = ownPrevious === undefined && previousRef !== undefined
       let result
       const controller = new AbortController()
+      const fiberSignal = ctx.fiber && ctx.fiber.signal
+      const onFiberAbort = () => {
+        if (!controller.signal.aborted) {
+          controller.abort(fiberSignal?.reason ?? new Error('dsh-checkpoint-rewind plugin unloaded'))
+        }
+      }
+      if (fiberSignal) {
+        if (fiberSignal.aborted) {
+          onFiberAbort()
+        } else {
+          fiberSignal.addEventListener('abort', onFiberAbort, { once: true })
+        }
+      }
       let timedOut = false
       let timer
       const captureTimeoutMs = getLive().captureTimeoutMs ?? DEFAULTS.CAPTURE_TIMEOUT_MS
@@ -776,14 +789,15 @@ export async function apply(ctx, config = {}) {
           timeout,
         ])
       } catch (error) {
-        if (timedOut) throw error
+        if (timedOut || fiberSignal?.aborted) throw error
         // 保护检查点不能依赖上一检查点的存储完整性（去重基线不可读时整条
         // 捕获会失败）：退化为无基线重捕，保证回退仍可撤回。
         if (opts.retryWithoutBaseline !== true || previousRef === undefined) throw error
         logger.warn(`checkpoint dedup baseline unreadable (${messageOf(error)}), capturing without dedup`)
-        result = await provider.snapshot({ cwd, key: workspaceKeyOf(cwd) }, { triggerTool: opts.triggerTool })
+        result = await provider.snapshot({ cwd, key: workspaceKeyOf(cwd) }, { triggerTool: opts.triggerTool, signal: controller.signal })
       } finally {
         if (timer !== undefined) clearTimeout(timer)
+        if (fiberSignal) fiberSignal.removeEventListener('abort', onFiberAbort)
       }
       if (result === null) {
         logger.debug(`checkpoint deduped: workspace unchanged (trigger ${opts.triggerTool})`)

@@ -218,7 +218,10 @@
     "snapshot",
     "session-replay",
     "session-fork",
-    "workspace-safety"
+    "workspace-safety",
+    "dsh",
+    "perrylink",
+    "git-safety"
   ],
   "engines": {
     "node": ">=24.9.0 <25",

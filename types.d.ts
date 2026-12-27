@@ -86,6 +86,13 @@ declare module '@deepseek-ai/dsh-llm' {
   }
 }
 
+// DSH 0.4.0-alpha.3 / 0.4.0-rc.1 将 MessageSourceMap 合并声明来源移至 '@deepseek-ai/dsh-llm/types'。
+declare module '@deepseek-ai/dsh-llm/types' {
+  interface MessageSourceMap {
+    'dsh-checkpoint-rewind': { kind: 'dsh-checkpoint-rewind' } & ContextFormed
+  }
+}
+
 // 0.2.3-alpha.4 把事件映射移到 ./types 模块并由根 index 再导出；对根模块做
 // interface 声明合并只会在根命名空间新建一个同名接口，改不到 SessionEventType
 // 引用的原始接口。必须对真正的声明模块（./types 子路径）做增强。
