@@ -50,6 +50,10 @@ export interface CheckpointRecord {
 }
 
 declare module '@deepseek-ai/cordis' {
+  interface Fiber {
+    /** Cordis 4.3+ exposes an unload AbortSignal; the 4.2.2-alpha.3 type pin omits it. */
+    readonly signal?: AbortSignal
+  }
   interface Events {
     /**
      * fs 写入/编辑意图（宿主审批缝；本插件为旁路观察者——监听必须 next()
