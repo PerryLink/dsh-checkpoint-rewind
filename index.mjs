@@ -33,6 +33,7 @@
 import { randomUUID } from 'node:crypto'
 import { KNOWN_SESSION_EVENT_TYPES, SessionId, SessionLogOffset, SessionSeq, checkSessionLog } from '@deepseek-ai/dsh-session'
 import { Session } from '@deepseek-ai/dsh-session-store'
+import { isFiberLive as isCoreFiberLive, registerSafeEffect } from '@perrylink/dsh-core/runtime/lifecycle'
 import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { defineTool } from '@deepseek-ai/dsh-tools'
@@ -338,7 +339,7 @@ export function resolveConfig(config = {}) {
  * @param {Partial<CheckpointConfig>} [config] - 插件配置。
  */
 export async function apply(ctx, config = {}) {
-  if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted) return
+  if (!isCoreFiberLive(ctx)) return
   const resolved = resolveConfig(config)
   if (resolved.enabled === false) return
 
@@ -385,7 +386,7 @@ export async function apply(ctx, config = {}) {
     return liveConfig
   }
   ctx.inject(['settings'], /** @param {any} sctx */ (sctx) => {
-    if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted || sctx?.fiber?.isDisposed || sctx?.fiber?.signal?.aborted) return
+    if (!isCoreFiberLive(ctx) || !isCoreFiberLive(sctx)) return
     const settings = sctx.settings
     // 旧宿主（<= 0.1.6-alpha.2）：settings 命名空间注册面。必须传「未标 volatile」
     // 的同形 schema——旧 provider 把 schema 当函数调用并 deepFreeze 结果，标了
@@ -456,10 +457,7 @@ export async function apply(ctx, config = {}) {
   /** 已打开的领域句柄（短号计数的 global 槽从这里取；打开前为 undefined）。 */
   /** @type {any} */
   let openedDomain
-  const isFiberLive = () => {
-    const fiber = /** @type {{ fiber?: { isLive?: boolean, isDisposed?: boolean } }} */ (ctx).fiber
-    return !fiber || (fiber.isLive !== false && !fiber.isDisposed)
-  }
+  const isFiberLive = () => isCoreFiberLive(ctx)
   const getTablePromise = () => {
     if (tablePromise !== undefined) return tablePromise
     const storageDomain = ctx.get('storageDomain')
@@ -624,7 +622,7 @@ export async function apply(ctx, config = {}) {
 
   // --- 会话事件：turn/step 跟踪 + 自动间隔快照 + 边界补记 + turn 结束清理。
   ctx.on('session/event', (session, event) => {
-    if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted) return
+    if (!isCoreFiberLive(ctx)) return
     switch (event.type) {
       case 'turn/start': {
         const state = ensureState(session)
@@ -780,7 +778,7 @@ export async function apply(ctx, config = {}) {
       const forceCapture = ownPrevious === undefined && previousRef !== undefined
       let result
       const controller = new AbortController()
-      const fiberSignal = ctx.fiber && ctx.fiber.signal
+      const fiberSignal = /** @type {{ signal?: AbortSignal } | undefined} */ (ctx.fiber)?.signal
       const onFiberAbort = () => {
         if (!controller.signal.aborted) {
           controller.abort(fiberSignal?.reason ?? new Error('dsh-checkpoint-rewind plugin unloaded'))
@@ -1098,14 +1096,14 @@ export async function apply(ctx, config = {}) {
    * @returns {Promise<T>} next 的结果。
    */
   const snapshotPassThrough = async (session, trigger, next) => {
-    if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted) return next()
+    if (!isCoreFiberLive(ctx)) return next()
     await snapshotForMutation(session, trigger)
     return next()
   }
   ctx.on('fs/write-intent', (target, actor, next) => snapshotPassThrough(sessionOfActor(actor), 'fs/write-intent', next), { prepend: true })
   ctx.on('fs/edit-intent', (target, actor, next) => snapshotPassThrough(sessionOfActor(actor), 'fs/edit-intent', next), { prepend: true })
   ctx.on('tools/pre-execute', (exec, next) => {
-    if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted) return next()
+    if (!isCoreFiberLive(ctx)) return next()
     if (getLive().mutationTools.includes(exec?.name)) {
       return snapshotPassThrough(exec?.agent?.session, exec.name, next)
     }
@@ -1115,14 +1113,14 @@ export async function apply(ctx, config = {}) {
   // --- 会话投影单元 'checkpoints'（可选能力：宿主装配注册表时经 inject 注册，
   // 无注册表的 headless 组装不受影响；注册随插件 fiber 卸载撤销）。
   ctx.inject(['sessionProjections'], (projectionCtx) => {
-    if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted || projectionCtx?.fiber?.isDisposed || projectionCtx?.fiber?.signal?.aborted) return
+    if (!isCoreFiberLive(ctx) || !isCoreFiberLive(projectionCtx)) return
     projectionCtx.sessionProjections.register(checkpointsProjectionDefinition)
   })
 
   // --- 提示词段落：一句角色陈述开头、保持短小（对齐官方 Minimal persona 风格）。
   // promptSection 配置可关；设置页修改即时生效（段落重新注册）。
   ctx.inject(['systemPrompt'], (promptCtx) => {
-    if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted || promptCtx?.fiber?.isDisposed || promptCtx?.fiber?.signal?.aborted) return
+    if (!isCoreFiberLive(ctx) || !isCoreFiberLive(promptCtx)) return
     /** @type {(() => void) | undefined} */
     let dispose
     const update = () => {
@@ -1152,7 +1150,7 @@ export async function apply(ctx, config = {}) {
     registry,
     getLive,
   })
-  if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted) return
+  if (!isCoreFiberLive(ctx)) return
 
   // --- /rewind 命令（三态回滚）。
   ctx.commands.register({
@@ -1176,7 +1174,7 @@ export async function apply(ctx, config = {}) {
 
   // --- checkpoint 模型工具（可选能力：tools 服务装配时注册；配置可关）。
   ctx.inject(['tools'], (toolsCtx) => {
-    if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted || toolsCtx?.fiber?.isDisposed || toolsCtx?.fiber?.signal?.aborted) return
+    if (!isCoreFiberLive(ctx) || !isCoreFiberLive(toolsCtx)) return
     /** @type {(() => unknown) | undefined} */
     let dispose
     const update = () => {
@@ -1185,7 +1183,7 @@ export async function apply(ctx, config = {}) {
       dispose?.()
       dispose = undefined
       if (getLive().checkpointTool === true) {
-        dispose = toolsCtx.effect(() => toolsCtx.tools.register(defineTool({
+        dispose = registerSafeEffect(toolsCtx, () => toolsCtx.tools.register(defineTool({
           name: CHECKPOINT_TOOL,
           description: 'Capture a manual unified checkpoint of the current session: workspace files (git snapshot), session event cursor, and plugin configuration, with an optional note. Use /rewind later to restore…',
           parameters: {
