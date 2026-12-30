@@ -779,10 +779,13 @@ window.__ModuleLoader__.load({
     var inject = ['slots', 'locale', 'remote']
 
     async function apply(ctx) {
+      if (ctx && ctx.fiber && (ctx.fiber.isDisposed || (ctx.fiber.signal && ctx.fiber.signal.aborted))) return
       ctx.effect(function () { return ctx.locale.register(NS, locales) }, 'dsh-checkpoint-rewind: dictionaries')
       ctx.effect(function () { installStyles() }, 'dsh-checkpoint-rewind: stylesheet')
       await ctx.remote.$mount({ package: 'dsh-checkpoint-rewind', descriptors: PANEL_INVOCATIONS })
+      if (ctx && ctx.fiber && (ctx.fiber.isDisposed || (ctx.fiber.signal && ctx.fiber.signal.aborted))) return
       ctx.inject(['remote:checkpointPanel'], function (scope) {
+        if ((ctx && ctx.fiber && (ctx.fiber.isDisposed || (ctx.fiber.signal && ctx.fiber.signal.aborted))) || (scope && scope.fiber && (scope.fiber.isDisposed || (scope.fiber.signal && scope.fiber.signal.aborted)))) return
         var t = scope.locale.bind(NS)
         var timeline = function (args) { return Promise.resolve(scope.remote.checkpointPanel.timeline(args && args.limit)).then(unwrap) }
         var diff = function (from, to) { return Promise.resolve(scope.remote.checkpointPanel.diff(from, to)).then(unwrap) }

@@ -338,6 +338,7 @@ export function resolveConfig(config = {}) {
  * @param {Partial<CheckpointConfig>} [config] - 插件配置。
  */
 export async function apply(ctx, config = {}) {
+  if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted) return
   const resolved = resolveConfig(config)
   if (resolved.enabled === false) return
 
@@ -384,6 +385,7 @@ export async function apply(ctx, config = {}) {
     return liveConfig
   }
   ctx.inject(['settings'], /** @param {any} sctx */ (sctx) => {
+    if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted || sctx?.fiber?.isDisposed || sctx?.fiber?.signal?.aborted) return
     const settings = sctx.settings
     // 旧宿主（<= 0.1.6-alpha.2）：settings 命名空间注册面。必须传「未标 volatile」
     // 的同形 schema——旧 provider 把 schema 当函数调用并 deepFreeze 结果，标了
@@ -454,40 +456,60 @@ export async function apply(ctx, config = {}) {
   /** 已打开的领域句柄（短号计数的 global 槽从这里取；打开前为 undefined）。 */
   /** @type {any} */
   let openedDomain
+  const isFiberLive = () => {
+    const fiber = /** @type {{ fiber?: { isLive?: boolean, isDisposed?: boolean } }} */ (ctx).fiber
+    return !fiber || (fiber.isLive !== false && !fiber.isDisposed)
+  }
   const getTablePromise = () => {
     if (tablePromise !== undefined) return tablePromise
     const storageDomain = ctx.get('storageDomain')
-    tablePromise = storageDomain === undefined
-      ? Promise.reject(registryUnavailable(
+    if (storageDomain === undefined) {
+      return Promise.reject(registryUnavailable(
         'the storageDomain service is not composed in this profile — add the storage stack rows '
         + '(@deepseek-ai/dsh-storage + @deepseek-ai/dsh-storage-json with config.root + '
         + '@deepseek-ai/dsh-storage-domain with config.backend: json) to enable checkpoints',
       ))
-      : (async () => {
-          let lastError
-          for (const spec of [checkpointsDomainSpec, checkpointsDomainSpecV1]) {
-            try {
-              const domain = await storageDomain.open(spec)
-              openedDomain = domain
-              ctx.effect(() => () => { void domain.close() }, `${PLUGIN_NAME}.domain.close`)
-              if (spec === checkpointsDomainSpecV1) {
-                logger.warn('checkpoints medium is domain v1 (rewind 0.4.x era): opened in compatibility mode — existing records stay readable and new records use the v2 shape; the storage layer has no automatic migration, so the medium keeps its v1 header until it is recreated')
-              }
-              // v1 容错表的记录可能是 0.4.x 形状（缺 kind/config）：消费侧按
-              // CheckpointRecord 读取、对缺失字段做运行时防御（与双版本容错 spec 一致）。
-              return /** @type {import('@deepseek-ai/dsh-storage-domain').KvTable<string, import('./lib/checkpoints.mjs').CheckpointRecord>} */ (domain.table('checkpoints'))
-            } catch (error) {
-              lastError = error
-              // version-mismatch / malformed-medium 是后端 StorageError（code 稳定）：
-              // 介质属于另一版本 → 换 spec 重试；其余错误（already-open 等）直接失败。
-              if (/** @type {{ code?: string }} */ (error).code === 'version-mismatch' || /** @type {{ code?: string }} */ (error).code === 'malformed-medium') continue
-              throw error
+    }
+    const pending = (async () => {
+      let lastError
+      for (const spec of [checkpointsDomainSpec, checkpointsDomainSpecV1]) {
+        for (let attempt = 0; attempt < 4; attempt += 1) {
+          try {
+            const domain = await storageDomain.open(spec)
+            if (!isFiberLive()) {
+              void domain.close().catch(() => {})
+              throw registryUnavailable('checkpoint plugin fiber was disposed while opening storageDomain')
             }
+            openedDomain = domain
+            ctx.effect(() => () => { void domain.close() }, `${PLUGIN_NAME}.domain.close`)
+            if (spec === checkpointsDomainSpecV1) {
+              logger.warn('checkpoints medium is domain v1 (rewind 0.4.x era): opened in compatibility mode — existing records stay readable and new records use the v2 shape; the storage layer has no automatic migration, so the medium keeps its v1 header until it is recreated')
+            }
+            // v1 容错表的记录可能是 0.4.x 形状（缺 kind/config）：消费侧按
+            // CheckpointRecord 读取、对缺失字段做运行时防御（与双版本容错 spec 一致）。
+            return /** @type {import('@deepseek-ai/dsh-storage-domain').KvTable<string, import('./lib/checkpoints.mjs').CheckpointRecord>} */ (domain.table('checkpoints'))
+          } catch (error) {
+            lastError = error
+            const code = /** @type {{ code?: string }} */ (error)?.code
+            // 0.4.1 HMR 期间旧 fiber 关闭尚未落完时可能瞬时返回 already-open：短退避重试，避免永久毒化缓存。
+            if (code === 'already-open' && attempt < 3 && isFiberLive()) {
+              await new Promise((resolve) => setTimeout(resolve, 80 * (attempt + 1)))
+              continue
+            }
+            // version-mismatch / malformed-medium 是后端 StorageError（code 稳定）：
+            // 介质属于另一版本 → 换 spec 重试；其余错误直接失败。
+            if (code === 'version-mismatch' || code === 'malformed-medium') break
+            throw error
           }
-          throw lastError
-        })()
-    tablePromise.catch(() => {}) // 消费方各自处理拒绝；此处仅避免未处理拒绝告警。
-    return tablePromise
+        }
+      }
+      throw lastError
+    })()
+    tablePromise = pending
+    pending.catch(() => {
+      if (tablePromise === pending) tablePromise = undefined
+    })
+    return pending
   }
 
   // 领域写操作链：快照落盘、边界补记、清理按序执行；命令执行前先 await 排空。
@@ -602,6 +624,7 @@ export async function apply(ctx, config = {}) {
 
   // --- 会话事件：turn/step 跟踪 + 自动间隔快照 + 边界补记 + turn 结束清理。
   ctx.on('session/event', (session, event) => {
+    if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted) return
     switch (event.type) {
       case 'turn/start': {
         const state = ensureState(session)
@@ -1075,12 +1098,14 @@ export async function apply(ctx, config = {}) {
    * @returns {Promise<T>} next 的结果。
    */
   const snapshotPassThrough = async (session, trigger, next) => {
+    if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted) return next()
     await snapshotForMutation(session, trigger)
     return next()
   }
   ctx.on('fs/write-intent', (target, actor, next) => snapshotPassThrough(sessionOfActor(actor), 'fs/write-intent', next), { prepend: true })
   ctx.on('fs/edit-intent', (target, actor, next) => snapshotPassThrough(sessionOfActor(actor), 'fs/edit-intent', next), { prepend: true })
   ctx.on('tools/pre-execute', (exec, next) => {
+    if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted) return next()
     if (getLive().mutationTools.includes(exec?.name)) {
       return snapshotPassThrough(exec?.agent?.session, exec.name, next)
     }
@@ -1090,12 +1115,14 @@ export async function apply(ctx, config = {}) {
   // --- 会话投影单元 'checkpoints'（可选能力：宿主装配注册表时经 inject 注册，
   // 无注册表的 headless 组装不受影响；注册随插件 fiber 卸载撤销）。
   ctx.inject(['sessionProjections'], (projectionCtx) => {
+    if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted || projectionCtx?.fiber?.isDisposed || projectionCtx?.fiber?.signal?.aborted) return
     projectionCtx.sessionProjections.register(checkpointsProjectionDefinition)
   })
 
   // --- 提示词段落：一句角色陈述开头、保持短小（对齐官方 Minimal persona 风格）。
   // promptSection 配置可关；设置页修改即时生效（段落重新注册）。
   ctx.inject(['systemPrompt'], (promptCtx) => {
+    if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted || promptCtx?.fiber?.isDisposed || promptCtx?.fiber?.signal?.aborted) return
     /** @type {(() => void) | undefined} */
     let dispose
     const update = () => {
@@ -1125,6 +1152,7 @@ export async function apply(ctx, config = {}) {
     registry,
     getLive,
   })
+  if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted) return
 
   // --- /rewind 命令（三态回滚）。
   ctx.commands.register({
@@ -1148,6 +1176,7 @@ export async function apply(ctx, config = {}) {
 
   // --- checkpoint 模型工具（可选能力：tools 服务装配时注册；配置可关）。
   ctx.inject(['tools'], (toolsCtx) => {
+    if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted || toolsCtx?.fiber?.isDisposed || toolsCtx?.fiber?.signal?.aborted) return
     /** @type {(() => unknown) | undefined} */
     let dispose
     const update = () => {
@@ -1158,7 +1187,7 @@ export async function apply(ctx, config = {}) {
       if (getLive().checkpointTool === true) {
         dispose = toolsCtx.effect(() => toolsCtx.tools.register(defineTool({
           name: CHECKPOINT_TOOL,
-          description: 'Capture a manual unified checkpoint of the current session: workspace files (git snapshot), session event cursor, and plugin configuration, with an optional note. Use /rewind later to restore any of the three states. Checkpoints are additive and need no approval.',
+          description: 'Capture a manual unified checkpoint of the current session: workspace files (git snapshot), session event cursor, and plugin configuration, with an optional note. Use /rewind later to restore…',
           parameters: {
             note: { type: 'string', description: 'Optional short note describing why this checkpoint exists (max 500 chars).' },
           },
@@ -1166,6 +1195,7 @@ export async function apply(ctx, config = {}) {
             schema: { type: 'string' },
             render: (_args, value) => [{ type: 'text', text: value }],
           },
+          isConcurrencySafe: () => false,
           async execute(args, exec) {
             const session = exec?.agent?.session
             if (session === null || session === undefined) {
