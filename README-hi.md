@@ -10,7 +10,7 @@
 *DeepSeek Harness के लिए एकीकृत चेकपॉइंट: `/checkpoint` और `/rewind` के माध्यम से वन-शॉट रोलबैक के साथ सेशन, वर्कस्पेस और कॉन्फ़िग के त्रि-स्तरीय स्नैपशॉट, ऑटो-इंटरवल स्नैपशॉट, पेयरवाइज़ डिफ़ के साथ सेटिंग्स टाइमलाइन और आधिकारिक सेशन-फ़ॉर्क रीप्ले।*
 
 <!-- automd:compat -->
-DSH `>=0.4.0-rc.1 <0.5.0-0` (सत्यापित `v0.4.0-rc.1`) · Node `>=24.9.0 <25 || >=26.13.1` · Apache-2.0 · सामुदायिक प्लगइन, DeepSeek से संबद्ध नहीं · [简体中文](README.md) | [English](README-en.md) | [Español](README-es.md) | [Português](README-pt.md) | हिन्दी
+DSH `>=0.4.0-rc.1 <0.5.0-0` (सत्यापित `v0.4.0-rc.1`) · Node `>=24.9.0 <25 || >=26.13.1` · Apache-2.0 · सामुदायिक प्लगइन, DeepSeek से संबद्ध नहीं · [简体中文](README.md) | [English](README-en.md) | [繁體中文](README-zh-TW.md) | [日本語](README-ja.md) | [한국어](README-ko.md) | **हिन्दी** | [Español](README-es.md) | [Português](README-pt.md) | [Français](README-fr.md) | [Deutsch](README-de.md) | [Русский](README-ru.md)
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
